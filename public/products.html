@@ -1,1 +1,1033 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Legends | My Game Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #070B28;
+            --card-bg: linear-gradient(180deg, rgba(12, 22, 58, 0.96) 0%, rgba(5, 10, 32, 0.98) 100%);
+            --text-color: #f8fbff;
+            --muted-color: rgba(248, 251, 255, 0.65);
+            --border-color: rgba(75, 214, 255, 0.16);
+            --accent-color: #47f28f;
+            --active-bg: rgba(71, 242, 143, 0.14);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: sans-serif;
+            padding-bottom: 80px;
+        }
+
+        .navbar {
+            background-color: #010b3b;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .balance-badge {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+
+        .shop-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            color: #051028;
+            font-weight: bold;
+            font-size: 0.88rem;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .pack-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        @media (min-width: 768px) {
+            .pack-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+        }
+
+        .pack-btn {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .pack-btn:hover {
+            border-color: rgba(71, 242, 143, 0.55);
+        }
+
+        .pack-btn.active {
+            background: var(--active-bg);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 1px var(--accent-color);
+        }
+
+        .pack-tag {
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(75, 214, 255, 0.18);
+            color: #9be7ff;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .payment-option:hover {
+            border-color: rgba(71, 242, 143, 0.5);
+        }
+
+        .payment-option.active {
+            background: var(--active-bg);
+            border-color: var(--accent-color);
+        }
+
+        .form-control,
+        .form-select {
+            background-color: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: #fff;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-color);
+            color: #fff;
+            box-shadow: none;
+        }
+
+        .form-select option {
+            background-color: #0c163a;
+            color: #fff;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .btn-accent {
+            background-color: var(--accent-color);
+            color: #051028;
+            font-weight: bold;
+            border: none;
+        }
+
+        .btn-accent:hover {
+            background-color: #36dc7c;
+            color: #051028;
+        }
+
+        .text-muted-custom {
+            color: var(--muted-color);
+        }
+
+        .order-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar sticky-top px-3 py-2">
+        <div class="d-flex align-items-center gap-2">
+            <a href="./index.html" class="btn btn-sm btn-outline-light" id="backShopLink">&larr; Shop</a>
+            <a href="./index.html" class="balance-badge">
+                <span id="navWalletPrefix">Wallet:</span> <span id="navBalance">0</span> JPY
+            </a>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <small id="navAccount" class="text-info d-none d-sm-inline">Guest</small>
+            <select id="langSelect" class="form-select form-select-sm" style="width: auto;" aria-label="Language">
+                <option value="en">🌐 EN</option>
+                <option value="ja">🌐 JA</option>
+                <option value="my">🌐 MY</option>
+            </select>
+        </div>
+    </nav>
+
+    <div class="container mt-3" style="max-width: 820px;">
+
+        <!-- Game Header + Currency Switch (JPY / MMK only; THB removed) -->
+        <div class="shop-card d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <span class="badge bg-success text-dark fw-bold mb-1" id="instantBadge">INSTANT DELIVERY</span>
+                <h4 id="gameTitle" class="fw-bold mb-1">Mobile Legends</h4>
+                <small class="text-muted-custom" id="heroSubtitle">Enter your account ID, choose a package, and select payment.</small>
+            </div>
+            <div class="btn-group" role="group" aria-label="Currency">
+                <button type="button" class="btn btn-sm btn-success text-dark fw-bold currency-btn active" data-currency="JPY">JPY</button>
+                <button type="button" class="btn btn-sm btn-outline-light currency-btn" data-currency="MMK">MMK</button>
+            </div>
+        </div>
+
+        <!-- Step 1: Account ID -->
+        <div class="shop-card">
+            <h6 class="fw-bold mb-3 d-flex align-items-center">
+                <span class="step-badge">1</span><span id="step1Title">Account ID Verification</span>
+            </h6>
+            <div class="row g-2">
+                <div class="col-12 col-sm-6">
+                    <label for="userIdInput" class="form-label small text-muted-custom" id="userIdLabel">User ID *</label>
+                    <input type="text" id="userIdInput" class="form-control" inputmode="numeric" placeholder="e.g. 123456789">
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label for="serverIdInput" class="form-label small text-muted-custom" id="serverIdLabel">Server / Zone ID *</label>
+                    <input type="text" id="serverIdInput" class="form-control" inputmode="numeric" placeholder="e.g. 1234">
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 mt-3 flex-wrap">
+                <button type="button" id="checkAccountBtn" class="btn btn-sm btn-outline-info">Check Account</button>
+                <span id="accountVerifyStatus" class="small text-muted-custom">Not verified yet</span>
+            </div>
+        </div>
+
+        <!-- Step 2: Select Package -->
+        <div class="shop-card">
+            <h6 class="fw-bold mb-3 d-flex align-items-center">
+                <span class="step-badge">2</span><span id="step2Title">Select Package</span>
+            </h6>
+
+            <p class="small fw-bold text-info mb-2" id="passGroupLabel">Pass Bundles</p>
+            <div class="pack-grid mb-3" id="passGrid"></div>
+
+            <p class="small fw-bold text-info mb-2" id="diamondGroupLabel">Diamonds &amp; Double Diamonds</p>
+            <div class="pack-grid" id="diamondGrid"></div>
+        </div>
+
+        <!-- Step 3: Payment Method (Dynamic by Currency: JPY / MMK) -->
+        <div class="shop-card">
+            <h6 class="fw-bold mb-3 d-flex align-items-center">
+                <span class="step-badge">3</span><span id="step3Title">Select Payment Method</span>
+            </h6>
+
+            <div class="d-flex flex-column gap-2" id="paymentList"></div>
+
+            <div id="paymentExtraFields" class="mt-3 p-3 rounded" style="background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--border-color);">
+                <div id="cardFields" class="d-none">
+                    <label for="cardMemoInput" class="form-label small text-muted-custom" id="cardNoteLabel">Card Note (Use payment SDK token in production)</label>
+                    <input type="text" id="cardMemoInput" class="form-control form-control-sm" placeholder="Test mode: no real card charged">
+                </div>
+                <div id="paypayFields" class="d-none">
+                    <small class="text-info d-block" id="paypayNoteText">You will proceed to PayPay authorization after clicking Proceed to Payment.</small>
+                </div>
+                <div id="convenienceFields" class="d-none">
+                    <label for="customerEmailInput" class="form-label small text-muted-custom" id="cvsEmailLabel">Receipt / Payment Code Email *</label>
+                    <input type="email" id="customerEmailInput" class="form-control form-control-sm" placeholder="player@example.com">
+                </div>
+                <div id="mmkPayFields" class="d-none">
+                    <label for="mmkPhoneInput" class="form-label small text-muted-custom" id="mmkPhoneLabel">Myanmar Mobile Number (KBZPay / CB Pay / AYA Pay / WavePay / UAB Pay) *</label>
+                    <input type="tel" id="mmkPhoneInput" class="form-control form-control-sm" placeholder="e.g. 09xxxxxxxxx">
+                    <small class="text-info d-block mt-1" id="mmkPayNoteText">Confirm the payment request inside your banking / mobile wallet app after proceeding.</small>
+                </div>
+                <div id="walletFields" class="d-none">
+                    <small class="text-success d-block" id="walletNoteText">Deducts directly from your My Wallet JPY balance.</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary & Proceed -->
+        <div class="shop-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted-custom small" id="summaryPackLabel">Selected Package</span>
+                <strong id="summaryPack">-</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted-custom small" id="summaryMethodLabel">Payment Method</span>
+                <strong id="summaryMethod">-</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted-custom small" id="summaryTotalLabel">Total Amount</span>
+                <strong id="summaryPrice" class="fs-5 text-success">¥240</strong>
+            </div>
+
+            <button type="button" id="proceedBtn" class="btn btn-accent w-100 py-2">
+                Proceed to Payment
+            </button>
+            <div id="orderStatusBox" class="mt-3 small"></div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="shop-card">
+            <h6 class="fw-bold mb-3" id="recentOrdersHeading">Recent Orders</h6>
+            <div id="ordersList" class="d-flex flex-column gap-2">
+                <small class="text-muted-custom" id="noOrdersText">No orders yet.</small>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const STORAGE_KEYS = {
+            ACCOUNT: 'gameShopAccount',
+            BALANCE: 'gameShopWalletBalance',
+            ORDERS: 'gameShopOrders',
+            LANG: 'gameShopLang'
+        };
+
+        const SUPPORTED_LANGS = ['en', 'ja', 'my'];
+
+        const API_ENDPOINTS = {
+            CHECK_ACCOUNT: '/api/mlbb/check-account'
+        };
+
+        // JPY and MMK only (THB removed)
+        const RATES_FROM_JPY = {
+            JPY: 1,
+            MMK: 28
+        };
+
+        const MMK_WALLET_METHODS = ['kbzpay', 'cbpay', 'ayapay', 'wavepay', 'uabpay'];
+
+        const PAYMENT_METHODS_BY_CURRENCY = {
+            JPY: [
+                {
+                    id: 'card',
+                    badge: 'CARD',
+                    badgeClass: 'bg-info text-dark',
+                    titleKey: 'payCardTitle',
+                    subKey: 'payCardSub'
+                },
+                {
+                    id: 'paypay',
+                    badge: 'PAYPAY',
+                    badgeClass: 'bg-danger',
+                    titleKey: 'payPaypayTitle',
+                    subKey: 'payPaypaySub'
+                },
+                {
+                    id: 'convenience',
+                    badge: 'CVS',
+                    badgeClass: 'bg-warning text-dark',
+                    titleKey: 'payCvsTitle',
+                    subKey: 'payCvsSub'
+                },
+                {
+                    id: 'wallet',
+                    badge: 'WALLET',
+                    badgeClass: 'bg-success text-dark',
+                    titleKey: 'payWalletTitle',
+                    subKey: null
+                }
+            ],
+            MMK: [
+                {
+                    id: 'kbzpay',
+                    badge: 'KBZPAY',
+                    badgeClass: 'bg-primary',
+                    titleKey: 'payKbzTitle',
+                    subKey: 'payKbzSub'
+                },
+                {
+                    id: 'cbpay',
+                    badge: 'CB PAY',
+                    badgeClass: 'bg-info text-dark',
+                    titleKey: 'payCbTitle',
+                    subKey: 'payCbSub'
+                },
+                {
+                    id: 'ayapay',
+                    badge: 'AYA PAY',
+                    badgeClass: 'bg-danger',
+                    titleKey: 'payAyaTitle',
+                    subKey: 'payAyaSub'
+                },
+                {
+                    id: 'wavepay',
+                    badge: 'WAVEPAY',
+                    badgeClass: 'bg-warning text-dark',
+                    titleKey: 'payWaveTitle',
+                    subKey: 'payWaveSub'
+                },
+                {
+                    id: 'uabpay',
+                    badge: 'UAB PAY',
+                    badgeClass: 'bg-secondary',
+                    titleKey: 'payUabTitle',
+                    subKey: 'payUabSub'
+                },
+                {
+                    id: 'wallet',
+                    badge: 'WALLET',
+                    badgeClass: 'bg-success text-dark',
+                    titleKey: 'payWalletTitle',
+                    subKey: null
+                }
+            ]
+        };
+
+        const I18N = {
+            en: {
+                backShop: '← Shop',
+                walletPrefix: 'Wallet:',
+                instantBadge: 'INSTANT DELIVERY',
+                heroSubtitle: 'Enter your account ID, choose a package, and select payment.',
+                step1Title: 'Account ID Verification',
+                userIdLabel: 'User ID *',
+                serverIdLabel: 'Server / Zone ID *',
+                checkAccountBtn: 'Check Account',
+                notVerified: 'Not verified yet',
+                checkingAccount: 'Checking account...',
+                enterBothIds: 'Please enter both User ID and Server / Zone ID.',
+                idChanged: 'ID changed. Click Check Account again.',
+                serverChanged: 'Server ID changed. Click Check Account again.',
+                userFound: (name, uid, sid) => `✓ User Found: ${name} (${uid} / ${sid})`,
+                step2Title: 'Select Package',
+                passGroupLabel: 'Pass Bundles',
+                diamondGroupLabel: 'Diamonds & Double Diamonds',
+                step3Title: 'Select Payment Method',
+                payCardTitle: 'Credit / Debit Card',
+                payCardSub: 'Visa, Mastercard, JCB, Amex (Instant)',
+                payPaypayTitle: 'PayPay (QR / App Payment)',
+                payPaypaySub: 'Pay via PayPay balance or linked card (Instant)',
+                payCvsTitle: 'Convenience Store (コンビニ決済)',
+                payCvsSub: '7-Eleven, Lawson, FamilyMart (Reflects after payment)',
+                payKbzTitle: 'KBZPay (KBZ Mobile Banking)',
+                payKbzSub: 'Pay with KBZPay wallet / mobile banking',
+                payCbTitle: 'CB Pay (CB Bank Mobile)',
+                payCbSub: 'Pay with CB Pay wallet / mobile banking',
+                payAyaTitle: 'AYA Pay (AYA Bank Mobile)',
+                payAyaSub: 'Pay with AYA Pay wallet / mobile banking',
+                payWaveTitle: 'WavePay (Wave Money)',
+                payWaveSub: 'Pay with WavePay mobile wallet',
+                payUabTitle: 'UAB Pay (UAB Bank Mobile)',
+                payUabSub: 'Pay with UAB Pay wallet / mobile banking',
+                payWalletTitle: 'My Wallet (残高払い)',
+                walletOptionPrefix: 'Balance:',
+                cardNoteLabel: 'Card Note (Use payment SDK token in production)',
+                paypayNoteText: 'You will proceed to PayPay authorization after clicking Proceed to Payment.',
+                cvsEmailLabel: 'Receipt / Payment Code Email *',
+                mmkPhoneLabel: 'Myanmar Mobile Number (KBZPay / CB Pay / AYA Pay / WavePay / UAB Pay) *',
+                mmkPayNoteText: 'Confirm the payment request inside your banking / mobile wallet app after proceeding.',
+                walletNoteText: 'Deducts directly from your My Wallet JPY balance.',
+                summaryPackLabel: 'Selected Package',
+                summaryMethodLabel: 'Payment Method',
+                summaryTotalLabel: 'Total Amount',
+                proceedBtn: 'Proceed to Payment',
+                recentOrdersHeading: 'Recent Orders',
+                noOrdersText: 'No orders yet.',
+                methods: {
+                    card: 'Credit / Debit Card',
+                    paypay: 'PayPay (QR / App Payment)',
+                    convenience: 'Convenience Store (コンビニ決済)',
+                    kbzpay: 'KBZPay',
+                    cbpay: 'CB Pay',
+                    ayapay: 'AYA Pay',
+                    wavepay: 'WavePay',
+                    uabpay: 'UAB Pay',
+                    wallet: 'My Wallet (残高払い)'
+                }
+            },
+            ja: {
+                backShop: '← ショップへ',
+                walletPrefix: '残高:',
+                instantBadge: '即時チャージ',
+                heroSubtitle: 'アカウントIDを入力し、パックと決済方法を選択してください。',
+                step1Title: 'アカウントID確認',
+                userIdLabel: 'ユーザーID (User ID) *',
+                serverIdLabel: 'サーバー / ゾーンID *',
+                checkAccountBtn: 'アカウント確認',
+                notVerified: '未確認',
+                checkingAccount: 'アカウントを確認中...',
+                enterBothIds: 'User ID と Server / Zone ID の両方を入力してください。',
+                idChanged: 'IDが変更されました。もう一度アカウント確認を押してください。',
+                serverChanged: 'サーバーIDが変更されました。もう一度アカウント確認を押してください。',
+                userFound: (name, uid, sid) => `✓ 確認済み: ${name} (${uid} / ${sid})`,
+                step2Title: 'パック選択',
+                passGroupLabel: 'パス・バンドル',
+                diamondGroupLabel: 'ダイヤ・初回2倍ダイヤ',
+                step3Title: '決済方法の選択',
+                payCardTitle: 'クレジットカード / デビットカード',
+                payCardSub: 'Visa, Mastercard, JCB, Amex（即時反映）',
+                payPaypayTitle: 'PayPay（QR / アプリ決済）',
+                payPaypaySub: 'PayPay残高・連携カードで支払い（即時反映）',
+                payCvsTitle: 'コンビニ決済',
+                payCvsSub: 'セブンイレブン・ローソン・ファミマ（入金後に反映）',
+                payKbzTitle: 'KBZPay（ミャンマーバンキング）',
+                payKbzSub: 'KBZPay アプリ・バンキングで支払い',
+                payCbTitle: 'CB Pay（CB銀行モバイル）',
+                payCbSub: 'CB Pay アプリ・バンキングで支払い',
+                payAyaTitle: 'AYA Pay（AYA銀行モバイル）',
+                payAyaSub: 'AYA Pay アプリ・バンキングで支払い',
+                payWaveTitle: 'WavePay（Wave Money）',
+                payWaveSub: 'WavePay モバイルウォレットで支払い',
+                payUabTitle: 'UAB Pay（UAB銀行モバイル）',
+                payUabSub: 'UAB Pay アプリ・バンキングで支払い',
+                payWalletTitle: 'マイウォレット（残高払い）',
+                walletOptionPrefix: '残高:',
+                cardNoteLabel: 'カードメモ（本番では決済SDKのトークンを使用）',
+                paypayNoteText: '「決済へ進む」を押すと PayPay 認証フローへ進みます。',
+                cvsEmailLabel: '払込票・案内メール送信先 *',
+                mmkPhoneLabel: 'ミャンマー携帯番号（KBZPay / CB Pay / AYA Pay / WavePay / UAB Pay） *',
+                mmkPayNoteText: '手続き後、各バンキング／ウォレットアプリ内で支払いを確認してください。',
+                walletNoteText: 'ウォレットの JPY 残高から直接引き落とされます。',
+                summaryPackLabel: '選択中のパック',
+                summaryMethodLabel: '決済方法',
+                summaryTotalLabel: '合計金額',
+                proceedBtn: '決済へ進む',
+                recentOrdersHeading: '最近の注文履歴',
+                noOrdersText: '注文履歴はまだありません。',
+                methods: {
+                    card: 'クレジットカード / デビットカード',
+                    paypay: 'PayPay（QR / アプリ決済）',
+                    convenience: 'コンビニ決済',
+                    kbzpay: 'KBZPay',
+                    cbpay: 'CB Pay',
+                    ayapay: 'AYA Pay',
+                    wavepay: 'WavePay',
+                    uabpay: 'UAB Pay',
+                    wallet: 'マイウォレット（残高払い）'
+                }
+            },
+            my: {
+                backShop: '← ဆိုင်သို့',
+                walletPrefix: 'လက်ကျန်:',
+                instantBadge: 'ချက်ချင်း ဖြည့်သွင်းမည်',
+                heroSubtitle: 'အကောင့် ID ထည့်သွင်းပြီး ပက်ကေ့ချ်နှင့် ငွေပေးချေမှုနည်းလမ်းကို ရွေးချယ်ပါ။',
+                step1Title: 'အကောင့် ID စစ်ဆေးရန်',
+                userIdLabel: 'User ID *',
+                serverIdLabel: 'Server / Zone ID *',
+                checkAccountBtn: 'အကောင့် စစ်ဆေးမည်',
+                notVerified: 'မစစ်ဆေးရသေးပါ',
+                checkingAccount: 'အကောင့်ကို စစ်ဆေးနေပါသည်...',
+                enterBothIds: 'User ID နှင့် Server / Zone ID နှစ်ခုလုံးကို ထည့်သွင်းပါ။',
+                idChanged: 'ID ပြောင်းလဲသွားပါသည်။ အကောင့်ကို ထပ်မံစစ်ဆေးပါ။',
+                serverChanged: 'Server ID ပြောင်းလဲသွားပါသည်။ အကောင့်ကို ထပ်မံစစ်ဆေးပါ။',
+                userFound: (name, uid, sid) => `✓ အကောင့်တွေ့ရှိသည်: ${name} (${uid} / ${sid})`,
+                step2Title: 'ပက်ကေ့ချ် ရွေးချယ်ရန်',
+                passGroupLabel: 'Pass Bundles များ',
+                diamondGroupLabel: 'Diamonds နှင့် Double Diamonds',
+                step3Title: 'ငွေပေးချေမှုနည်းလမ်း ရွေးချယ်ရန်',
+                payCardTitle: 'Credit / Debit Card',
+                payCardSub: 'Visa, Mastercard, JCB, Amex (ချက်ချင်း)',
+                payPaypayTitle: 'PayPay (QR / App Payment)',
+                payPaypaySub: 'PayPay ဖြင့် ပေးချေရန် (ချက်ချင်း)',
+                payCvsTitle: 'Convenience Store (ကွန်ဗင်းနီယံစတိုး)',
+                payCvsSub: '7-Eleven, Lawson, FamilyMart (ငွေသွင်းပြီးမှ ဝင်မည်)',
+                payKbzTitle: 'KBZPay (KBZ ဘဏ်ဝန်ဆောင်မှု)',
+                payKbzSub: 'KBZPay ဖြင့် လွယ်ကူစွာ ပေးချေနိုင်ပါသည်',
+                payCbTitle: 'CB Pay (CB ဘဏ်ဝန်ဆောင်မှု)',
+                payCbSub: 'CB Pay ဖြင့် လွယ်ကူစွာ ပေးချေနိုင်ပါသည်',
+                payAyaTitle: 'AYA Pay (AYA ဘဏ်ဝန်ဆောင်မှု)',
+                payAyaSub: 'AYA Pay ဖြင့် လွယ်ကူစွာ ပေးချေနိုင်ပါသည်',
+                payWaveTitle: 'WavePay (Wave Money)',
+                payWaveSub: 'WavePay ဖြင့် လွယ်ကူစွာ ပေးချေနိုင်ပါသည်',
+                payUabTitle: 'UAB Pay (UAB ဘဏ်ဝန်ဆောင်မှု)',
+                payUabSub: 'UAB Pay ဖြင့် လွယ်ကူစွာ ပေးချေနိုင်ပါသည်',
+                payWalletTitle: 'My Wallet (ပိုက်ဆံအိတ်လက်ကျန်)',
+                walletOptionPrefix: 'လက်ကျန်:',
+                cardNoteLabel: 'ကတ်မှတ်စု (Production တွင် Payment SDK အသုံးပြုရန်)',
+                paypayNoteText: 'ဆက်လုပ်ရန် နှိပ်ပြီးနောက် PayPay အတည်ပြုချက်သို့ သွားပါမည်။',
+                cvsEmailLabel: 'ငွေသွင်းကုဒ် ပို့ရန် အီးမေးလ် *',
+                mmkPhoneLabel: 'ဖုန်းနံပါတ် (KBZPay / CB Pay / AYA Pay / WavePay / UAB Pay) *',
+                mmkPayNoteText: 'ဆက်လုပ်ပြီးနောက် သက်ဆိုင်ရာ Pay အက်ပ်ထဲတွင် ငွေပေးချေမှုကို အတည်ပြုပါ။',
+                walletNoteText: 'My Wallet ရှိ JPY လက်ကျန်မှ တိုက်ရိုက်နုတ်ယူပါမည်။',
+                summaryPackLabel: 'ရွေးချယ်ထားသော ပက်ကေ့ချ်',
+                summaryMethodLabel: 'ငွေပေးချေမှုနည်းလမ်း',
+                summaryTotalLabel: 'စုစုပေါင်း ပမာဏ',
+                proceedBtn: 'ငွေပေးချေမှု ဆက်လုပ်မည်',
+                recentOrdersHeading: 'မကြာသေးမီ မှာယူမှုများ',
+                noOrdersText: 'မှာယူမှု မှတ်တမ်း မရှိသေးပါ။',
+                methods: {
+                    card: 'Credit / Debit Card',
+                    paypay: 'PayPay (QR / App Payment)',
+                    convenience: 'Convenience Store (ကွန်ဗင်းနီယံစတိုး)',
+                    kbzpay: 'KBZPay',
+                    cbpay: 'CB Pay',
+                    ayapay: 'AYA Pay',
+                    wavepay: 'WavePay',
+                    uabpay: 'UAB Pay',
+                    wallet: 'My Wallet (ပိုက်ဆံအိတ်လက်ကျန်)'
+                }
+            }
+        };
+
+        const PACKAGES = [
+            { id: 'weekly-elite', group: 'pass', tag: 'BUNDLE', name: 'Weekly Elite Bundle', jpy: 240 },
+            { id: 'weekly-pass', group: 'pass', tag: 'WEEKLY', name: 'Weekly Pass', jpy: 480 },
+            { id: 'monthly-epic', group: 'pass', tag: 'BUNDLE', name: 'Monthly Epic Bundle', jpy: 1200 },
+            { id: 'twilight-pass', group: 'pass', tag: 'TWILIGHT', name: 'Twilight Pass', jpy: 2500 },
+            { id: 'dia-86', group: 'diamond', tag: 'DIAMOND', name: '86 Diamonds', jpy: 380 },
+            { id: 'dia-172', group: 'diamond', tag: 'DIAMOND', name: '172 Diamonds', jpy: 760 },
+            { id: 'dia-275', group: 'diamond', tag: 'FEATURED', name: '275 Diamonds', jpy: 1200 },
+            { id: 'dia-600', group: 'diamond', tag: 'FEATURED', name: '600 Diamonds', jpy: 2600 },
+            { id: 'double-50', group: 'diamond', tag: '2X FIRST', name: '50 + 50 Diamonds', jpy: 240 },
+            { id: 'double-150', group: 'diamond', tag: '2X FIRST', name: '150 + 150 Diamonds', jpy: 720 }
+        ];
+
+        function normalizeLang(lang) {
+            return SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+        }
+
+        function getSavedLang() {
+            try {
+                return normalizeLang(localStorage.getItem(STORAGE_KEYS.LANG) || 'en');
+            } catch {
+                return 'en';
+            }
+        }
+
+        function setSavedLang(lang) {
+            const safeLang = normalizeLang(lang);
+            try {
+                localStorage.setItem(STORAGE_KEYS.LANG, safeLang);
+            } catch {}
+            return safeLang;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const gameSlug = params.get('game') || 'mlbb';
+        const gameTitle = params.get('title') || 'Mobile Legends';
+        document.getElementById('gameTitle').textContent = gameTitle;
+        document.title = `${gameTitle} | My Game Shop`;
+
+        let state = {
+            lang: getSavedLang(),
+            currency: 'JPY',
+            selectedPackId: PACKAGES[0].id,
+            paymentMethod: 'card',
+            verifiedAccount: null
+        };
+
+        function t() {
+            return I18N[state.lang] || I18N.en;
+        }
+
+        function getBalance() {
+            try {
+                const val = parseInt(localStorage.getItem(STORAGE_KEYS.BALANCE) || '0', 10);
+                return Number.isNaN(val) || val < 0 ? 0 : val;
+            } catch {
+                return 0;
+            }
+        }
+
+        function setBalance(nextBal) {
+            const safe = Math.max(0, Math.floor(nextBal));
+            try {
+                localStorage.setItem(STORAGE_KEYS.BALANCE, String(safe));
+            } catch {}
+            renderHeader();
+        }
+
+        function formatPrice(jpyAmount, currency) {
+            const safeCurrency = currency === 'MMK' ? 'MMK' : 'JPY';
+            const rate = RATES_FROM_JPY[safeCurrency] || 1;
+            const converted = Math.max(1, Math.round(jpyAmount * rate));
+            if (safeCurrency === 'JPY') return `¥${converted.toLocaleString()}`;
+            return `${converted.toLocaleString()} MMK`;
+        }
+
+        function renderHeader() {
+            const bal = getBalance().toLocaleString();
+            document.getElementById('navBalance').textContent = bal;
+            const walletBalEl = document.getElementById('walletOptionBalance');
+            if (walletBalEl) {
+                walletBalEl.textContent = bal;
+            }
+            try {
+                const acc = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACCOUNT) || 'null');
+                if (acc && acc.username) {
+                    document.getElementById('navAccount').textContent = `@${acc.username}`;
+                }
+            } catch {}
+        }
+
+        function renderPackages() {
+            const passGrid = document.getElementById('passGrid');
+            const diamondGrid = document.getElementById('diamondGrid');
+            passGrid.innerHTML = '';
+            diamondGrid.innerHTML = '';
+
+            PACKAGES.forEach(pack => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `pack-btn ${pack.id === state.selectedPackId ? 'active' : ''}`;
+                btn.innerHTML = `
+                    <span class="pack-tag">${pack.tag}</span>
+                    <div class="fw-bold small">${pack.name}</div>
+                    <div class="text-success fw-bold mt-1">${formatPrice(pack.jpy, state.currency)}</div>
+                `;
+                btn.addEventListener('click', () => {
+                    state.selectedPackId = pack.id;
+                    renderPackages();
+                    renderSummary();
+                });
+
+                if (pack.group === 'pass') {
+                    passGrid.appendChild(btn);
+                } else {
+                    diamondGrid.appendChild(btn);
+                }
+            });
+        }
+
+        function renderPaymentList() {
+            const dict = t();
+            const methods = PAYMENT_METHODS_BY_CURRENCY[state.currency] || PAYMENT_METHODS_BY_CURRENCY.JPY;
+            if (!methods.some(m => m.id === state.paymentMethod)) {
+                state.paymentMethod = methods[0].id;
+            }
+
+            const listEl = document.getElementById('paymentList');
+            const bal = getBalance().toLocaleString();
+            listEl.innerHTML = '';
+
+            methods.forEach(m => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `payment-option ${m.id === state.paymentMethod ? 'active' : ''}`;
+                btn.setAttribute('data-method', m.id);
+
+                const subHtml = m.subKey
+                    ? `<small class="text-muted-custom">${dict[m.subKey]}</small>`
+                    : `<small class="text-muted-custom">${dict.walletOptionPrefix} <span id="walletOptionBalance">${bal}</span> JPY</small>`;
+
+                btn.innerHTML = `
+                    <div>
+                        <div class="fw-bold">${dict[m.titleKey]}</div>
+                        ${subHtml}
+                    </div>
+                    <span class="badge ${m.badgeClass}">${m.badge}</span>
+                `;
+
+                btn.addEventListener('click', () => {
+                    state.paymentMethod = m.id;
+                    renderPaymentList();
+                    renderPaymentFields();
+                    renderSummary();
+                });
+
+                listEl.appendChild(btn);
+            });
+        }
+
+        function renderPaymentFields() {
+            const isMmkWallet = MMK_WALLET_METHODS.includes(state.paymentMethod);
+            document.getElementById('cardFields').classList.toggle('d-none', state.paymentMethod !== 'card');
+            document.getElementById('paypayFields').classList.toggle('d-none', state.paymentMethod !== 'paypay');
+            document.getElementById('convenienceFields').classList.toggle('d-none', state.paymentMethod !== 'convenience');
+            document.getElementById('mmkPayFields').classList.toggle('d-none', !isMmkWallet);
+            document.getElementById('walletFields').classList.toggle('d-none', state.paymentMethod !== 'wallet');
+        }
+
+        function renderSummary() {
+            const pack = PACKAGES.find(p => p.id === state.selectedPackId) || PACKAGES[0];
+            const dict = t();
+            document.getElementById('summaryPack').textContent = pack.name;
+            document.getElementById('summaryMethod').textContent = dict.methods[state.paymentMethod] || state.paymentMethod;
+            document.getElementById('summaryPrice').textContent = formatPrice(pack.jpy, state.currency);
+        }
+
+        function renderOrders() {
+            const ordersList = document.getElementById('ordersList');
+            const dict = t();
+            try {
+                const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
+                if (!orders.length) {
+                    ordersList.innerHTML = `<small class="text-muted-custom">${dict.noOrdersText}</small>`;
+                    return;
+                }
+                ordersList.innerHTML = orders.slice(0, 5).map(o => `
+                    <div class="order-item">
+                        <div class="fw-bold">${o.orderId} · ${o.packageName} (${formatPrice(o.jpyAmount, o.currency || 'JPY')})</div>
+                        <div class="text-muted-custom">ID: ${o.userId} (${o.serverId}) · ${dict.methods[o.paymentMethod] || o.paymentMethod} · ${o.status}</div>
+                    </div>
+                `).join('');
+            } catch {
+                ordersList.innerHTML = `<small class="text-muted-custom">${dict.noOrdersText}</small>`;
+            }
+        }
+
+        function applyLanguage(lang) {
+            state.lang = setSavedLang(lang);
+            const dict = t();
+            document.documentElement.lang = state.lang;
+            document.getElementById('langSelect').value = state.lang;
+
+            document.getElementById('backShopLink').textContent = dict.backShop;
+            document.getElementById('navWalletPrefix').textContent = dict.walletPrefix;
+            document.getElementById('instantBadge').textContent = dict.instantBadge;
+            document.getElementById('heroSubtitle').textContent = dict.heroSubtitle;
+            document.getElementById('step1Title').textContent = dict.step1Title;
+            document.getElementById('userIdLabel').textContent = dict.userIdLabel;
+            document.getElementById('serverIdLabel').textContent = dict.serverIdLabel;
+            document.getElementById('checkAccountBtn').textContent = dict.checkAccountBtn;
+
+            const statusEl = document.getElementById('accountVerifyStatus');
+            if (state.verifiedAccount) {
+                statusEl.textContent = dict.userFound(
+                    state.verifiedAccount.username,
+                    state.verifiedAccount.userId,
+                    state.verifiedAccount.serverId
+                );
+            } else if (!statusEl.dataset.customMessage) {
+                statusEl.textContent = dict.notVerified;
+            }
+
+            document.getElementById('step2Title').textContent = dict.step2Title;
+            document.getElementById('passGroupLabel').textContent = dict.passGroupLabel;
+            document.getElementById('diamondGroupLabel').textContent = dict.diamondGroupLabel;
+            document.getElementById('step3Title').textContent = dict.step3Title;
+
+            document.getElementById('cardNoteLabel').textContent = dict.cardNoteLabel;
+            document.getElementById('paypayNoteText').textContent = dict.paypayNoteText;
+            document.getElementById('cvsEmailLabel').textContent = dict.cvsEmailLabel;
+            document.getElementById('mmkPhoneLabel').textContent = dict.mmkPhoneLabel;
+            document.getElementById('mmkPayNoteText').textContent = dict.mmkPayNoteText;
+            document.getElementById('walletNoteText').textContent = dict.walletNoteText;
+
+            document.getElementById('summaryPackLabel').textContent = dict.summaryPackLabel;
+            document.getElementById('summaryMethodLabel').textContent = dict.summaryMethodLabel;
+            document.getElementById('summaryTotalLabel').textContent = dict.summaryTotalLabel;
+            document.getElementById('proceedBtn').textContent = dict.proceedBtn;
+            document.getElementById('recentOrdersHeading').textContent = dict.recentOrdersHeading;
+
+            renderPaymentList();
+            renderPaymentFields();
+            renderSummary();
+            renderOrders();
+        }
+
+        function resetAccountVerification(message = null) {
+            state.verifiedAccount = null;
+            const statusEl = document.getElementById('accountVerifyStatus');
+            statusEl.className = 'small text-muted-custom';
+            if (message) {
+                statusEl.dataset.customMessage = '1';
+                statusEl.textContent = message;
+            } else {
+                delete statusEl.dataset.customMessage;
+                statusEl.textContent = t().notVerified;
+            }
+        }
+
+        async function fetchRealMlbbAccount(userId, serverId) {
+            const response = await fetch(API_ENDPOINTS.CHECK_ACCOUNT, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    game: 'mlbb',
+                    userid: userId,
+                    zoneid: serverId
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            if (!data.ok || !data.username) {
+                throw new Error(data.message || 'Account not found');
+            }
+
+            return data.username;
+        }
+
+        document.getElementById('langSelect').addEventListener('change', (e) => {
+            applyLanguage(e.target.value);
+        });
+
+        document.querySelectorAll('.currency-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const chosen = btn.getAttribute('data-currency');
+                state.currency = chosen === 'MMK' ? 'MMK' : 'JPY';
+                document.querySelectorAll('.currency-btn').forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('active', active);
+                    b.classList.toggle('btn-success', active);
+                    b.classList.toggle('text-dark', active);
+                    b.classList.toggle('fw-bold', active);
+                    b.classList.toggle('btn-outline-light', !active);
+                });
+                renderPackages();
+                renderPaymentList();
+                renderPaymentFields();
+                renderSummary();
+            });
+        });
+
+        document.getElementById('userIdInput').addEventListener('input', () => {
+            resetAccountVerification(t().idChanged);
+        });
+        document.getElementById('serverIdInput').addEventListener('input', () => {
+            resetAccountVerification(t().serverChanged);
+        });
+
+        document.getElementById('checkAccountBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('checkAccountBtn');
+            const userId = document.getElementById('userIdInput').value.trim();
+            const serverId = document.getElementById('serverIdInput').value.trim();
+            const statusEl = document.getElementById('accountVerifyStatus');
+            const dict = t();
+
+            if (!userId || !serverId) {
+                state.verifiedAccount = null;
+                statusEl.dataset.customMessage = '1';
+                statusEl.className = 'small text-warning';
+                statusEl.textContent = dict.enterBothIds;
+                return;
+            }
+
+            btn.disabled = true;
+            statusEl.dataset.customMessage = '1';
+            statusEl.className = 'small text-info';
+            statusEl.textContent = dict.checkingAccount;
+
+            try {
+                const username = await fetchRealMlbbAccount(userId, serverId);
+                delete statusEl.dataset.customMessage;
+                state.verifiedAccount = {
+                    userId,
+                    serverId,
+                    username
+                };
+                statusEl.className = 'small text-success fw-bold';
+                statusEl.textContent = dict.userFound(username, userId, serverId);
+            } catch (err) {
+                state.verifiedAccount = null;
+                statusEl.dataset.customMessage = '1';
+                statusEl.className = 'small text-danger fw-bold';
+                statusEl.textContent = `Account lookup failed: ${err.message || 'Unknown error'}`;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('proceedBtn').addEventListener('click', () => {
+            const userId = document.getElementById('userIdInput').value.trim();
+            const serverId = document.getElementById('serverIdInput').value.trim();
+            const pack = PACKAGES.find(p => p.id === state.selectedPackId) || PACKAGES[0];
+            const statusBox = document.getElementById('orderStatusBox');
+            const dict = t();
+
+            if (!userId || !serverId) {
+                statusBox.innerHTML = `<div class="alert alert-warning py-2 mb-0">${dict.enterBothIds}</div>`;
+                return;
+            }
+
+            if (state.paymentMethod === 'convenience') {
+                const email = document.getElementById('customerEmailInput').value.trim();
+                if (!email) {
+                    statusBox.innerHTML = '<div class="alert alert-warning py-2 mb-0">Please enter an email for convenience store payment instructions.</div>';
+                    return;
+                }
+            }
+
+            if (MMK_WALLET_METHODS.includes(state.paymentMethod)) {
+                const phone = document.getElementById('mmkPhoneInput').value.trim();
+                if (!phone) {
+                    statusBox.innerHTML = `<div class="alert alert-warning py-2 mb-0">Please enter a mobile number for ${dict.methods[state.paymentMethod]}.</div>`;
+                    return;
+                }
+            }
+
+            if (state.paymentMethod === 'wallet') {
+                const currentBal = getBalance();
+                if (currentBal < pack.jpy) {
+                    statusBox.innerHTML = `<div class="alert alert-danger py-2 mb-0">Insufficient wallet balance (Balance: ¥${currentBal.toLocaleString()} / Required: ¥${pack.jpy.toLocaleString()}).</div>`;
+                    return;
+                }
+                setBalance(currentBal - pack.jpy);
+            }
+
+            const orderId = 'ORD-' + Date.now().toString().slice(-6);
+            const isPendingExternal = ['convenience', ...MMK_WALLET_METHODS].includes(state.paymentMethod);
+            const statusText = isPendingExternal
+                ? 'Pending Payment (支払い確認待ち)'
+                : 'Completed (Demo Order Created)';
+
+            const orderRecord = {
+                orderId,
+                game: gameSlug,
+                userId,
+                serverId,
+                verifiedUsername: state.verifiedAccount ? state.verifiedAccount.username : null,
+                packageName: pack.name,
+                jpyAmount: pack.jpy,
+                currency: state.currency,
+                paymentMethod: state.paymentMethod,
+                status: statusText,
+                createdAt: new Date().toISOString()
+            };
+
+            try {
+                const existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
+                existing.unshift(orderRecord);
+                localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(existing.slice(0, 50)));
+            } catch {}
+
+            renderOrders();
+
+            statusBox.innerHTML = `
+                <div class="alert alert-success py-2 mb-0">
+                    <div><strong>Order Created:</strong> ${orderId}</div>
+                    <div><strong>Method:</strong> ${dict.methods[state.paymentMethod] || state.paymentMethod}</div>
+                    <div><strong>Target:</strong> ${gameTitle} (${userId} / ${serverId})${state.verifiedAccount ? ` · ${state.verifiedAccount.username}` : ''} &mdash; ${pack.name} (${formatPrice(pack.jpy, state.currency)})</div>
+                    <div class="mt-1">Status: ${statusText}</div>
+                </div>
+            `;
+        });
+
+        renderHeader();
+        renderPackages();
+        applyLanguage(state.lang);
+    </script>
+</body>
+</html>
