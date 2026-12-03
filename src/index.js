@@ -8,6 +8,7 @@ async function md5(text) {
 }
 
 // Smile.One 署名（sign）生成ロジック
+
 async function generateSmileSign(params, apiKey) {
   const sortedKeys = Object.keys(params).sort();
   const queryString = sortedKeys.map((k) => `${k}=${params[k]}`).join("&");
