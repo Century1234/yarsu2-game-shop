@@ -1,133 +1,264 @@
-<script>
-    const PACKAGES = [
-      { sku: "16642", name: "Weekly Diamond Pass", bonus: "220 Diamonds Value", jpy: 280, mmk: 6200 },
-      { sku: "13", name: "86 Diamonds", bonus: "78 + 8 Bonus", jpy: 230, mmk: 5100 },
-      { sku: "23", name: "172 Diamonds", bonus: "156 + 16 Bonus", jpy: 460, mmk: 10200 },
-      { sku: "25", name: "257 Diamonds", bonus: "234 + 23 Bonus", jpy: 680, mmk: 15100 },
-      { sku: "26", name: "706 Diamonds", bonus: "625 + 81 Bonus", jpy: 1850, mmk: 41000 },
-      { sku: "27", name: "2195 Diamonds", bonus: "1860 + 335 Bonus", jpy: 5500, mmk: 122000 }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yarsu2 Game Shop</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-hover: #1a2338;
+      --border: #24304a;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: 0.3px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .search-box {
+      margin-bottom: 24px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+
+    .game-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+    }
+
+    .game-name {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .game-tag {
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">Yarsu2 <span>Game Shop</span></a>
+      <div class="controls">
+        <select id="langSelect" aria-label="Language">
+          <option value="en">🌐 EN</option>
+          <option value="ja">🌐 日本語</option>
+          <option value="my">🌐 မြန်မာ</option>
+        </select>
+        <select id="currencySelect" aria-label="Currency">
+          <option value="JPY">JPY (¥)</option>
+          <option value="MMK">MMK (Ks)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search games..." />
+    </div>
+
+    <h2 class="section-title" id="popularTitle">★ Popular Games</h2>
+    <div class="game-grid" id="gameGrid"></div>
+  </main>
+
+  <script>
+    const GAMES = [
+      { id: "mlbb", name: "Mobile Legends", short: "MLBB", url: "mlbb.html", tag: "Direct Top-Up", color: "#1d4ed8" },
+      { id: "pubg", name: "PUBG Mobile", short: "PUBG", url: "pubg.html", tag: "UC Voucher", color: "#b45309" },
+      { id: "mcgg", name: "Magic Chess: Go Go", short: "MCGG", url: "mcgg.html", tag: "Diamonds", color: "#6d28d9" },
+      { id: "ragnarok", name: "Ragnarok M Classic", short: "ROM", url: "ragnarok.html", tag: "Zeny / Pass", color: "#0f766e" },
+      { id: "lovedeepspace", name: "Love and Deepspace", short: "LADS", url: "lovedeepspace.html", tag: "Crystals", color: "#4338ca" },
+      { id: "hok", name: "Honor of Kings", short: "HOK", url: "hok.html", tag: "Tokens", color: "#be123c" },
+      { id: "watcher", name: "Watcher of Realms", short: "WOR", url: "watcher.html", tag: "W-Gold", color: "#374151" },
+      { id: "darkage", name: "Dark Age: War of Gods", short: "DA", url: "darkage.html", tag: "Top-Up", color: "#1e293b" },
+      { id: "landofempires", name: "Land of Empires", short: "LOE", url: "landofempires.html", tag: "Gems", color: "#7c2d12" },
+      { id: "mla", name: "Mobile Legends: Adventure", short: "MLA", url: "mla.html", tag: "M-Cash", color: "#0369a1" },
+      { id: "lordsmobile", name: "Lords Mobile: Kingdom Wars", short: "LM", url: "lordsmobile.html", tag: "Diamonds", color: "#a16207" },
+      { id: "doomsday", name: "Doomsday: Last Survivors", short: "DLS", url: "doomsday.html", tag: "Gems", color: "#3f6212" },
+      { id: "vikingrise", name: "Viking Rise", short: "VR", url: "vikingrise.html", tag: "Gems", color: "#155e75" },
+      { id: "bloodstrike", name: "Blood Strike", short: "BS", url: "bloodstrike.html", tag: "Gold", color: "#991b1b" },
+      { id: "twd", name: "The Walking Dead: Survivors", short: "TWD", url: "twd.html", tag: "Rubies", color: "#44403c" },
+      { id: "lovenikki", name: "Love Nikki - Dress Up Queen", short: "LN", url: "lovenikki.html", tag: "Diamonds", color: "#be185d" },
+      { id: "echocalypse", name: "Echocalypse: Scarlet Covenant", short: "ECHO", url: "echocalypse.html", tag: "Iridimorphite", color: "#86198f" },
+      { id: "supersus", name: "Super Sus", short: "SUS", url: "supersus.html", tag: "Golden Star", color: "#ca8a04" },
+      { id: "tombbusters", name: "Tomb Busters", short: "TB", url: "tombbusters.html", tag: "Top-Up", color: "#57534e" },
+      { id: "wartune", name: "Wartune Ultra", short: "WTU", url: "wartune.html", tag: "Balens", color: "#4f46e5" },
+      { id: "conquer", name: "Conquer", short: "CQ", url: "conquer.html", tag: "CPs", color: "#9a3412" },
+      { id: "heroesevolved", name: "Heroes Evolved", short: "HE", url: "heroesevolved.html", tag: "Tokens", color: "#1d4ed8" },
+      { id: "sausageman", name: "Sausage Man", short: "SM", url: "sausageman.html", tag: "Candies", color: "#ea580c" },
+      { id: "elfbattle", name: "Origin of Elf Battle", short: "OEB", url: "elfbattle.html", tag: "Diamonds", color: "#059669" }
     ];
 
     const I18N = {
-      en: {
-        back: "← Back",
-        subtitle: "Instant Direct Top-Up via User ID & Zone ID",
-        step1: "Enter Player Details",
-        check: "Check IGN",
-        checking: "Checking...",
-        step2: "Select Recharge Package",
-        step3: "Select Payment Method",
-        note: "Sender Name / Phone Number (Optional)",
-        total: "Total Payment",
-        buy: "Buy Now",
-        processing: "Creating Order...",
-        errId: "Please enter both User ID and Zone ID.",
-        errPkg: "Please select a package.",
-        ignFound: "Player Name (IGN): "
-      },
-      ja: {
-        back: "← 戻る",
-        subtitle: "User ID と Zone ID で即時ダイレクトチャージ",
-        step1: "プレイヤー情報の入力",
-        check: "IGN確認",
-        checking: "確認中...",
-        step2: "パッケージ選択",
-        step3: "お支払い方法",
-        note: "送金者名 / 電話番号（任意）",
-        total: "お支払い合計",
-        buy: "注文する",
-        processing: "注文作成中...",
-        errId: "User ID と Zone ID を入力してください。",
-        errPkg: "パッケージを選択してください。",
-        ignFound: "プレイヤー名 (IGN): "
-      },
-      my: {
-        back: "← နောက်သို့",
-        subtitle: "User ID နှင့် Zone ID ထည့်သွင်းပြီး ချက်ချင်းဝယ်ယူပါ",
-        step1: "Player အချက်အလက် ထည့်သွင်းရန်",
-        check: "IGN စစ်ဆေးမည်",
-        checking: "စစ်ဆေးနေသည်...",
-        step2: "Package ရွေးချယ်ရန်",
-        step3: "ငွေပေးချေမှုနည်းလမ်း ရွေးချယ်ရန်",
-        note: "ငွေလွှဲသူအမည် / ဖုန်းနံပါတ် (ထည့်လိုကထည့်ရန်)",
-        total: "ကျသင့်ငွေ စုစုပေါင်း",
-        buy: "အော်ဒါတင်မည်",
-        processing: "အော်ဒါတင်နေပါသည်...",
-        errId: "User ID နှင့် Zone ID နှစ်ခုလုံး ထည့်သွင်းပါ။",
-        errPkg: "Package တစ်ခု ရွေးချယ်ပါ။",
-        ignFound: "Player အမည် (IGN): "
-      }
+      en: { search: "Search games...", popular: "★ Popular Games" },
+      ja: { search: "ゲームを検索...", popular: "★ 人気のゲーム" },
+      my: { search: "ဂိမ်းများ ရှာဖွေပါ...", popular: "★ ထင်ရှားသော ဂိမ်းများ" }
     };
 
     const params = new URLSearchParams(window.location.search);
-    let selectedPkg = PACKAGES[0];
-    let selectedPayment = "KBZPay";
-
     let currentLang = params.get("lang") || localStorage.getItem("yarsu2_lang") || "en";
     if (!I18N[currentLang]) currentLang = "en";
 
-    // 通貨は言語に連動させず独立して管理
+    // 通貨はユーザーが選んだ設定のみを使用（言語切り替えで自動変更しない）
     let currentCurrency = params.get("currency") || localStorage.getItem("yarsu2_currency") || "JPY";
     if (currentCurrency !== "JPY" && currentCurrency !== "MMK") currentCurrency = "JPY";
 
-    const API_BASE = window.location.hostname.includes("github.io")
-      ? "https://yarsu2.com"
-      : "";
-
-    function formatPrice(pkg) {
-      return currentCurrency === "JPY"
-        ? `¥${pkg.jpy.toLocaleString()}`
-        : `${pkg.mmk.toLocaleString()} Ks`;
-    }
-
-    function renderPackages() {
-      const grid = document.getElementById("packageGrid");
+    function renderGames(filterText = "") {
+      const grid = document.getElementById("gameGrid");
       grid.innerHTML = "";
-      PACKAGES.forEach((pkg) => {
-        const div = document.createElement("div");
-        div.className = `pkg-item ${selectedPkg?.sku === pkg.sku ? "active" : ""}`;
-        div.innerHTML = `
-          <div>
-            <div class="pkg-name">${pkg.name}</div>
-            <div class="pkg-bonus">${pkg.bonus}</div>
-          </div>
-          <div class="pkg-price">${formatPrice(pkg)}</div>
-        `;
-        div.onclick = () => {
-          selectedPkg = pkg;
-          renderPackages();
-          updateTotal();
-        };
-        grid.appendChild(div);
-      });
-    }
 
-    function updateTotal() {
-      const totalEl = document.getElementById("totalDisplay");
-      totalEl.textContent = selectedPkg ? formatPrice(selectedPkg) : `0 ${currentCurrency}`;
+      const filtered = GAMES.filter((g) =>
+        g.name.toLowerCase().includes(filterText.toLowerCase())
+      );
+
+      filtered.forEach((game) => {
+        const a = document.createElement("a");
+        a.className = "game-card";
+        a.href = `${game.url}?lang=${currentLang}&currency=${currentCurrency}`;
+        a.innerHTML = `
+          <div class="game-thumb" style="background: ${game.color};">${game.short}</div>
+          <div class="game-name">${game.name}</div>
+          <div class="game-tag">${game.tag}</div>
+        `;
+        grid.appendChild(a);
+      });
     }
 
     function applyLanguage() {
       const t = I18N[currentLang];
-      document.getElementById("backBtn").textContent = t.back;
-      document.getElementById("backBtn").href = `index.html?lang=${currentLang}&currency=${currentCurrency}`;
-      document.getElementById("subtitle").textContent = t.subtitle;
-      document.getElementById("step1Title").textContent = t.step1;
-      document.getElementById("checkBtn").textContent = t.check;
-      document.getElementById("step2Title").textContent = t.step2;
-      document.getElementById("step3Title").textContent = t.step3;
-      document.getElementById("senderNote").placeholder = t.note;
-      document.getElementById("totalLabel").textContent = t.total;
-      document.getElementById("orderBtn").textContent = t.buy;
+      document.getElementById("searchInput").placeholder = t.search;
+      document.getElementById("popularTitle").textContent = t.popular;
+      renderGames(document.getElementById("searchInput").value);
     }
-
-    document.querySelectorAll(".pay-item").forEach((el) => {
-      el.addEventListener("click", () => {
-        document.querySelectorAll(".pay-item").forEach((p) => p.classList.remove("active"));
-        el.classList.add("active");
-        selectedPayment = el.dataset.method;
-      });
-    });
 
     document.getElementById("langSelect").value = currentLang;
     document.getElementById("langSelect").addEventListener("change", (e) => {
@@ -140,108 +271,14 @@
     document.getElementById("currencySelect").addEventListener("change", (e) => {
       currentCurrency = e.target.value;
       localStorage.setItem("yarsu2_currency", currentCurrency);
-      applyLanguage();
-      renderPackages();
-      updateTotal();
+      renderGames(document.getElementById("searchInput").value);
     });
 
-    async function checkAccount() {
-      const t = I18N[currentLang];
-      const userId = document.getElementById("userId").value.trim();
-      const zoneId = document.getElementById("zoneId").value.trim();
-      const resultEl = document.getElementById("ignResult");
-      const btn = document.getElementById("checkBtn");
-
-      if (!userId || !zoneId) {
-        resultEl.className = "ign-result error";
-        resultEl.textContent = t.errId;
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = t.checking;
-      resultEl.className = "ign-result";
-
-      try {
-        const res = await fetch(`${API_BASE}/api/mlbb/check-account`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId, zoneId })
-        });
-        const data = await res.json();
-
-        if (res.ok && data.success) {
-          resultEl.className = "ign-result success";
-          resultEl.textContent = `${t.ignFound}${data.ign}`;
-        } else {
-          resultEl.className = "ign-result error";
-          resultEl.textContent = data.error || "Player not found";
-        }
-      } catch (err) {
-        resultEl.className = "ign-result error";
-        resultEl.textContent = "Network error while checking IGN.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = t.check;
-      }
-    }
-
-    async function submitOrder() {
-      const t = I18N[currentLang];
-      const userId = document.getElementById("userId").value.trim();
-      const zoneId = document.getElementById("zoneId").value.trim();
-      const statusEl = document.getElementById("orderStatus");
-      const btn = document.getElementById("orderBtn");
-
-      if (!userId || !zoneId) {
-        statusEl.className = "order-status error";
-        statusEl.textContent = t.errId;
-        return;
-      }
-      if (!selectedPkg) {
-        statusEl.className = "order-status error";
-        statusEl.textContent = t.errPkg;
-        return;
-      }
-
-      const amount = currentCurrency === "JPY" ? selectedPkg.jpy : selectedPkg.mmk;
-
-      btn.disabled = true;
-      btn.textContent = t.processing;
-      statusEl.className = "order-status";
-
-      try {
-        const res = await fetch(`${API_BASE}/api/orders/create`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId,
-            zoneId,
-            sku: selectedPkg.sku,
-            amount,
-            currency: currentCurrency,
-            paymentMethod: selectedPayment
-          })
-        });
-        const data = await res.json();
-
-        if (res.ok && data.success) {
-          statusEl.className = "order-status success";
-          statusEl.textContent = `Order Created! Order ID: ${data.orderId} (${selectedPayment} - ${amount} ${data.currency})`;
-        } else {
-          statusEl.className = "order-status error";
-          statusEl.textContent = data.error || "Failed to create order.";
-        }
-      } catch (err) {
-        statusEl.className = "order-status error";
-        statusEl.textContent = "Network error while creating order.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = t.buy;
-      }
-    }
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      renderGames(e.target.value);
+    });
 
     applyLanguage();
-    renderPackages();
-    updateTotal();
   </script>
+</body>
+</html>
