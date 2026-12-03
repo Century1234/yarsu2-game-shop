@@ -34,7 +34,6 @@ async function createSmileOneOrder(env, { userId, zoneId, productId }) {
   // Smile.One API は application/x-www-form-urlencoded 形式で送信
   const formBody = new URLSearchParams(payload).toString();
 
-  // ※ リージョン（ブラジル/グローバル版は smile.one、フィリピン等は smile.one/ph など）に合わせて調整
   const response = await fetch("https://www.smile.one/smilecoin/api/createorder", {
     method: "POST",
     headers: {
@@ -47,7 +46,7 @@ async function createSmileOneOrder(env, { userId, zoneId, productId }) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith("/api/")) {
@@ -63,49 +62,88 @@ export default {
 
       // 1. ヘルスチェック
       if (url.pathname === "/api/health" && request.method === "GET") {
-        return Response.json({ status: "ok", provider: "smile.one" }, { headers: corsHeaders });
+        return Response.json({ status: "ok", provider: "smile.one + volsever" }, { headers: corsHeaders });
       }
 
-      // 2. MLBB プレイヤー名（IGN）確認 API（Smile.One getrole エンドポイント利用）
+      // 2. MLBB プレイヤー名（IGN）確認 API（Volsever API + 24時間サーバーキャッシュ）
       if (url.pathname === "/api/mlbb/check-account" && request.method === "POST") {
         const { userId, zoneId } = await request.json();
-        const time = Math.floor(Date.now() / 1000).toString();
-        const params = {
-          email: env.SMILE_EMAIL,
-          uid: env.SMILE_UID,
-          userid: userId,
-          zoneid: zoneId,
-          product: "mobilelegends",
-          productid: "13", // チェック用の基準商品ID
-          time: time,
-        };
-        params.sign = await generateSmileSign(params, env.SMILE_API_KEY);
+        const cleanUserId = String(userId || "").trim();
+        const cleanZoneId = String(zoneId || "").trim();
 
-        const res = await fetch("https://www.smile.one/smilecoin/api/getrole", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams(params).toString(),
-        });
-        const data = await res.json();
-
-        if (data.status === 200 || data.username) {
-          return Response.json({ success: true, ign: data.username }, { headers: corsHeaders });
+        if (!cleanUserId || !cleanZoneId) {
+          return Response.json(
+            { success: false, error: "User ID and Zone ID are required" },
+            { status: 400, headers: corsHeaders }
+          );
         }
-        return Response.json({ success: false, error: data.message || "Player not found" }, { status: 400, headers: corsHeaders });
+
+        // Cloudflare エッジキャッシュを確認（API枠の消費を削減）
+        const cache = caches.default;
+        const cacheKey = new Request(
+          `https://cache.yarsu2.com/mlbb-ign/${encodeURIComponent(cleanUserId)}/${encodeURIComponent(cleanZoneId)}`,
+          { method: "GET" }
+        );
+
+        const cachedRes = await cache.match(cacheKey);
+        if (cachedRes) {
+          const cachedData = await cachedRes.json();
+          return Response.json(cachedData, { headers: corsHeaders });
+        }
+
+        try {
+          const apiUrl = `https://gate.volsever.com/proxy/api/game/mobile-legends?id=${encodeURIComponent(cleanUserId)}&zone=${encodeURIComponent(cleanZoneId)}`;
+          const res = await fetch(apiUrl, {
+            method: "GET",
+            headers: {
+              "Authorization": `Bearer ${env.VOLSEVER_API_KEY}`,
+              "Accept": "application/json",
+            },
+          });
+
+          const data = await res.json();
+
+          if (res.ok && data.status && data.data?.username) {
+            const payload = { success: true, ign: data.data.username };
+            const responseToCache = new Response(JSON.stringify(payload), {
+              headers: {
+                "Content-Type": "application/json",
+                "Cache-Control": "public, max-age=86400", // 24時間キャッシュ
+              },
+            });
+
+            ctx.waitUntil(cache.put(cacheKey, responseToCache));
+            return Response.json(payload, { headers: corsHeaders });
+          }
+
+          return Response.json(
+            { success: false, error: data.message || "Player not found" },
+            { status: 404, headers: corsHeaders }
+          );
+        } catch {
+          return Response.json(
+            { success: false, error: "Failed to check player ID" },
+            { status: 502, headers: corsHeaders }
+          );
+        }
       }
 
-      // 3. 注文作成 (PENDING)
+      // 3. 注文作成 (PENDING) - JPY / MMK 両対応
       if (url.pathname === "/api/orders/create" && request.method === "POST") {
-        const { userId, zoneId, sku, amount } = await request.json();
-        const orderId = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+        const { userId, zoneId, sku, amount, currency, paymentMethod } = await request.json();
+        const orderId = `ORD-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
+        // 既存の D1 テーブル構成（order_id, user_id, zone_id, sku, amount_paid, status）に合わせて保存
         await env.DB.prepare(
           "INSERT INTO orders (order_id, user_id, zone_id, sku, amount_paid, status) VALUES (?, ?, ?, ?, ?, 'PENDING')"
         )
           .bind(orderId, userId, zoneId, sku, amount)
           .run();
 
-        return Response.json({ success: true, orderId }, { headers: corsHeaders });
+        return Response.json(
+          { success: true, orderId, currency: currency || "JPY", paymentMethod },
+          { headers: corsHeaders }
+        );
       }
 
       // 4. 決済完了後の Smile.One ダイヤ自動送付 Webhook
@@ -136,7 +174,7 @@ export default {
         const smileResult = await createSmileOneOrder(env, {
           userId: order.user_id,
           zoneId: order.zone_id,
-          productId: order.sku, // product.html で設定した Smile.One の productid
+          productId: order.sku,
         });
 
         // Smile.One は成功時に status: 200 を返す
@@ -159,6 +197,7 @@ export default {
       return Response.json({ error: "API route not found" }, { status: 404, headers: corsHeaders });
     }
 
+    // 5. 静的ファイル配信（public/index.html, public/product.html など）
     return env.ASSETS.fetch(request);
   },
 };
