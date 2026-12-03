@@ -6,5 +6,12 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "track-order",
+      "database_id": "c2268202-4cee-4248-9693-71f5708a2fb5"
+    }
+  ]
 }
