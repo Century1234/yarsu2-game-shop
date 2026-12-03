@@ -13,7 +13,7 @@
       --surface-2: rgba(255, 255, 255, 0.04);
       --text-color: #f8fbff;
       --muted-color: #9fb0d6;
-      --border-color: rgba(75, 214, 255, 0.16);
+      --border-color: rgba(75, 214, 255, 0.14);
       --accent-color: #47f28f;
       --accent-text: #070b28;
       --active-bg: rgba(71, 242, 143, 0.15);
@@ -207,19 +207,19 @@
   <nav class="navbar sticky-top px-3 py-2">
     <div class="container-fluid px-0 d-flex align-items-center justify-content-between gap-2 flex-wrap">
       <div class="d-flex align-items-center gap-2">
-        <a href="index.html" class="btn btn-outline-light btn-sm" data-i18n="backBtn">← Back</a>
+        <a id="backToHomeLink" href="index.html" class="btn btn-outline-light btn-sm" data-i18n="backBtn">← Back</a>
         <span id="navGameTitle" class="fw-bold text-white">Mobile Legends</span>
       </div>
 
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <!-- 3言語切替（デフォルト: EN） -->
+        <!-- Language selector (Default: EN) -->
         <div class="toolbar-group" role="group" aria-label="Language selector">
           <button type="button" class="tool-btn active" data-lang-btn="en">EN</button>
-          <button type="button" class="tool-btn" data-lang-btn="ja">日本語</button>
-          <button type="button" class="tool-btn" data-lang-btn="my">မြန်မာ</button>
+          <button type="button" class="tool-btn" data-lang-btn="ja">JA</button>
+          <button type="button" class="tool-btn" data-lang-btn="my">MY</button>
         </div>
 
-        <!-- 通貨切替 -->
+        <!-- Currency selector -->
         <div class="toolbar-group" role="group" aria-label="Currency selector">
           <button type="button" class="tool-btn active" data-currency-btn="JPY">JPY (¥)</button>
           <button type="button" class="tool-btn" data-currency-btn="MMK">MMK (Ks)</button>
@@ -312,8 +312,8 @@
     // ★ Site settings (easily changeable anytime)
     const JPY_TO_MMK = 30;
     const DEFAULT_LANG = "en";
-    // When true, automatically redirects when /api/orders/create returns checkoutUrl
     const AUTO_REDIRECT_TO_KOMOJU = true;
+    const SUPPORTED_LANGS = ["en", "ja", "my"];
     // =========================================================================
 
     const I18N = {
@@ -465,6 +465,27 @@
     const IGN_CACHE_KEY = "yarsu2_ign_cache";
     const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
+    function normalizeLang(lang) {
+      return SUPPORTED_LANGS.includes(lang) ? lang : DEFAULT_LANG;
+    }
+
+    function getSavedLang() {
+      try {
+        const lang = localStorage.getItem("yarsu2_lang") || localStorage.getItem("gameShopLang");
+        return SUPPORTED_LANGS.includes(lang) ? lang : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function setSavedLang(lang) {
+      const normalized = normalizeLang(lang);
+      try {
+        localStorage.setItem("yarsu2_lang", normalized);
+        localStorage.setItem("gameShopLang", normalized);
+      } catch {}
+    }
+
     function getCachedIgn(userId, zoneId) {
       try {
         const cache = JSON.parse(localStorage.getItem(IGN_CACHE_KEY) || "{}");
@@ -498,8 +519,11 @@
       document.getElementById("navGameTitle").textContent = title;
       document.title = `${title} - Yarsu2 Game Shop`;
 
-      let currentLang = localStorage.getItem("yarsu2_lang");
-      if (!I18N[currentLang]) currentLang = DEFAULT_LANG;
+      const queryLang = params.get("lang");
+      let currentLang = SUPPORTED_LANGS.includes(queryLang)
+        ? queryLang
+        : normalizeLang(getSavedLang() || DEFAULT_LANG);
+      setSavedLang(currentLang);
 
       const savedCurrency = localStorage.getItem("yarsu2_currency");
       let currentCurrency =
@@ -522,6 +546,7 @@
       const payerHintInput = document.getElementById("payerHintInput");
       const buyNowBtn = document.getElementById("buyNowBtn");
       const orderStatusBox = document.getElementById("orderStatusBox");
+      const backToHomeLink = document.getElementById("backToHomeLink");
 
       function t(key) {
         return I18N[currentLang][key] ?? I18N[DEFAULT_LANG][key];
@@ -602,9 +627,10 @@
       }
 
       function applyLanguage(lang, { syncCurrency = false } = {}) {
-        currentLang = I18N[lang] ? lang : DEFAULT_LANG;
-        localStorage.setItem("yarsu2_lang", currentLang);
+        currentLang = normalizeLang(lang);
+        setSavedLang(currentLang);
         document.documentElement.lang = t("htmlLang");
+        backToHomeLink.setAttribute("href", `index.html?lang=${encodeURIComponent(currentLang)}`);
 
         if (syncCurrency) {
           currentCurrency = currentLang === "my" ? "MMK" : "JPY";
