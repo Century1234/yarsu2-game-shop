@@ -66,6 +66,33 @@
             color: rgba(255, 255, 255, 0.45);
         }
 
+        /* Currency Switcher */
+        .currency-toggle {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 3px;
+            gap: 4px;
+        }
+
+        .currency-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-color);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .currency-btn.active {
+            background: var(--accent-color);
+            color: #070B28;
+        }
+
         /* Diamond Package Grid */
         .sku-grid {
             display: grid;
@@ -79,7 +106,7 @@
             }
         }
 
-        .sku-card {
+        .sku-card, .pay-method-card {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--border-color);
             border-radius: 10px;
@@ -87,13 +114,14 @@
             cursor: pointer;
             transition: all 0.2s;
             text-align: left;
+            color: var(--text-color);
         }
 
-        .sku-card:hover {
+        .sku-card:hover, .pay-method-card:hover {
             border-color: rgba(71, 242, 143, 0.5);
         }
 
-        .sku-card.selected {
+        .sku-card.selected, .pay-method-card.selected {
             background: var(--active-bg);
             border-color: var(--accent-color);
             box-shadow: 0 0 12px rgba(71, 242, 143, 0.2);
@@ -110,6 +138,25 @@
             font-weight: bold;
             font-size: 1.05rem;
             margin-top: 6px;
+        }
+
+        .pay-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        @media (min-width: 768px) {
+            .pay-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .pay-method-card {
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-align: center;
         }
 
         .buy-btn {
@@ -135,7 +182,13 @@
     <nav class="navbar sticky-top px-3 py-2">
         <a href="index.html" class="btn btn-outline-light btn-sm">← Back</a>
         <span id="navGameTitle" class="fw-bold text-white">Mobile Legends</span>
-        <span class="badge bg-dark border border-secondary">¥<span id="walletDisplay">0</span></span>
+        <div class="d-flex align-items-center gap-2">
+            <div class="currency-toggle" role="group" aria-label="Currency selector">
+                <button type="button" class="currency-btn active" data-currency="JPY">JPY (¥)</button>
+                <button type="button" class="currency-btn" data-currency="MMK">MMK (Ks)</button>
+            </div>
+            <span class="badge bg-dark border border-secondary" id="walletBadge">¥<span id="walletDisplay">0</span></span>
+        </div>
     </nav>
 
     <div class="container mt-4" style="max-width: 720px;">
@@ -161,18 +214,31 @@
 
         <!-- Step 2: Select Diamond Package -->
         <div class="section-card">
-            <h6 class="fw-bold mb-3"><span class="step-badge">2</span>Select Top-Up Package</h6>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h6 class="fw-bold mb-0"><span class="step-badge">2</span>Select Top-Up Package</h6>
+                <small class="text-secondary" id="rateInfo">Rate: 1 JPY = 28 MMK</small>
+            </div>
             <div class="sku-grid" id="skuGrid">
                 <!-- Packages rendered by JS -->
             </div>
         </div>
 
-        <!-- Step 3: Order Summary & Checkout -->
+        <!-- Step 3: Payment Method & Checkout -->
         <div class="section-card">
-            <h6 class="fw-bold mb-3"><span class="step-badge">3</span>Confirm & Pay</h6>
+            <h6 class="fw-bold mb-3"><span class="step-badge">3</span>Select Payment & Checkout</h6>
+
+            <label class="form-label small text-secondary d-block mb-2">Payment Method</label>
+            <div class="pay-grid mb-3" id="payMethodGrid">
+                <!-- Payment methods rendered by JS -->
+            </div>
+
             <div class="d-flex justify-content-between mb-2 small">
                 <span class="text-secondary">Selected Item:</span>
                 <span id="summaryItem" class="fw-bold">None</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2 small">
+                <span class="text-secondary">Payment Method:</span>
+                <span id="summaryPayment" class="fw-bold">None</span>
             </div>
             <div class="d-flex justify-content-between mb-3">
                 <span class="text-secondary">Total Amount:</span>
@@ -186,17 +252,48 @@
     </div>
 
     <script>
-        // ※ SKUコード（'mlbb-86' など）は、契約するリセラーAPI（MooGold / Smile.One等）の商品IDに合わせて変更してください
+        // ※ SKUコード（'mlbb-86' など）は、契約するリセラーAPIの商品IDに合わせて変更してください
         const MLBB_PACKAGES = [
-            { sku: 'mlbb-wp',  name: 'Weekly Diamond Pass', price: 280 },
-            { sku: 'mlbb-86',  name: '86 Diamonds (78+8)',  price: 240 },
-            { sku: 'mlbb-172', name: '172 Diamonds (156+16)', price: 480 },
-            { sku: 'mlbb-257', name: '257 Diamonds (234+23)', price: 720 },
-            { sku: 'mlbb-706', name: '706 Diamonds (625+81)', price: 1900 },
-            { sku: 'mlbb-2195', name: '2195 Diamonds (1860+335)', price: 5600 }
+            { sku: 'mlbb-wp',   name: 'Weekly Diamond Pass',        priceJpy: 280 },
+            { sku: 'mlbb-86',   name: '86 Diamonds (78+8)',         priceJpy: 240 },
+            { sku: 'mlbb-172',  name: '172 Diamonds (156+16)',      priceJpy: 480 },
+            { sku: 'mlbb-257',  name: '257 Diamonds (234+23)',      priceJpy: 720 },
+            { sku: 'mlbb-706',  name: '706 Diamonds (625+81)',      priceJpy: 1900 },
+            { sku: 'mlbb-2195', name: '2195 Diamonds (1860+335)',   priceJpy: 5600 }
         ];
 
+        const JPY_TO_MMK = 28; // 1 JPY = 28 MMK
+
+        const PAYMENT_METHODS = {
+            JPY: [
+                { id: 'credit_card', label: '💳 Credit Card' },
+                { id: 'paypay',      label: '🟥 PayPay' },
+                { id: 'convenience', label: '🏪 Convenience Store' }
+            ],
+            MMK: [
+                { id: 'kbzpay',  label: '📱 KBZPay' },
+                { id: 'cbpay',   label: '📱 CB Pay' },
+                { id: 'ayapay',  label: '📱 AYA Pay' },
+                { id: 'wavepay', label: '📱 WavePay' },
+                { id: 'uabpay',  label: '📱 UAB Pay' }
+            ]
+        };
+
+        let currentCurrency = localStorage.getItem('gameShopCurrency') === 'MMK' ? 'MMK' : 'JPY';
         let selectedPkg = null;
+        let selectedPayment = null;
+
+        function formatPrice(priceJpy) {
+            if (currentCurrency === 'MMK') {
+                const mmk = Math.round(priceJpy * JPY_TO_MMK);
+                return `${mmk.toLocaleString()} MMK`;
+            }
+            return `¥${priceJpy.toLocaleString()}`;
+        }
+
+        function getNumericAmount(priceJpy) {
+            return currentCurrency === 'MMK' ? Math.round(priceJpy * JPY_TO_MMK) : priceJpy;
+        }
 
         document.addEventListener('DOMContentLoaded', () => {
             // URLパラメータからゲームタイトル取得
@@ -205,42 +302,104 @@
             document.getElementById('navGameTitle').textContent = title;
             document.title = `${title} - Yarsu2 Game Shop`;
 
-            // Wallet残高表示
-            const bal = parseInt(localStorage.getItem('gameShopWalletBalance') || '0', 10);
-            document.getElementById('walletDisplay').textContent = bal.toLocaleString();
-
-            // パック一覧を描画
-            const skuGrid = document.getElementById('skuGrid');
-            MLBB_PACKAGES.forEach(pkg => {
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = 'sku-card';
-                card.innerHTML = `
-                    <div class="sku-title">💎 ${pkg.name}</div>
-                    <div class="sku-price">¥${pkg.price.toLocaleString()}</div>
-                `;
-                card.addEventListener('click', () => {
-                    document.querySelectorAll('.sku-card').forEach(c => c.classList.remove('selected'));
-                    card.classList.add('selected');
-                    selectedPkg = pkg;
-                    document.getElementById('summaryItem').textContent = pkg.name;
-                    document.getElementById('summaryPrice').textContent = `¥${pkg.price.toLocaleString()}`;
-                    updateBuyButtonState();
-                });
-                skuGrid.appendChild(card);
-            });
-
             const userIdInput = document.getElementById('userIdInput');
             const zoneIdInput = document.getElementById('zoneIdInput');
-            userIdInput.addEventListener('input', updateBuyButtonState);
-            zoneIdInput.addEventListener('input', updateBuyButtonState);
+            const skuGrid = document.getElementById('skuGrid');
+            const payMethodGrid = document.getElementById('payMethodGrid');
+
+            function renderWallet() {
+                const balJpy = parseInt(localStorage.getItem('gameShopWalletBalance') || '0', 10);
+                document.getElementById('walletBadge').innerHTML = `${formatPrice(balJpy)}`;
+            }
+
+            function renderPackages() {
+                skuGrid.innerHTML = '';
+                MLBB_PACKAGES.forEach(pkg => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'sku-card' + (selectedPkg && selectedPkg.sku === pkg.sku ? ' selected' : '');
+                    card.innerHTML = `
+                        <div class="sku-title">💎 ${pkg.name}</div>
+                        <div class="sku-price">${formatPrice(pkg.priceJpy)}</div>
+                    `;
+                    card.addEventListener('click', () => {
+                        document.querySelectorAll('.sku-card').forEach(c => c.classList.remove('selected'));
+                        card.classList.add('selected');
+                        selectedPkg = pkg;
+                        updateSummary();
+                        updateBuyButtonState();
+                    });
+                    skuGrid.appendChild(card);
+                });
+            }
+
+            function renderPaymentMethods() {
+                const methods = PAYMENT_METHODS[currentCurrency] || PAYMENT_METHODS.JPY;
+                // 通貨変更時は選択中決済手段をリセットまたは先頭選択
+                if (!selectedPayment || !methods.some(m => m.id === selectedPayment.id)) {
+                    selectedPayment = methods[0];
+                }
+
+                payMethodGrid.innerHTML = '';
+                methods.forEach(method => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'pay-method-card' + (selectedPayment && selectedPayment.id === method.id ? ' selected' : '');
+                    btn.textContent = method.label;
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.pay-method-card').forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        selectedPayment = method;
+                        updateSummary();
+                        updateBuyButtonState();
+                    });
+                    payMethodGrid.appendChild(btn);
+                });
+            }
+
+            function updateSummary() {
+                document.getElementById('summaryItem').textContent = selectedPkg ? selectedPkg.name : 'None';
+                document.getElementById('summaryPayment').textContent = selectedPayment ? selectedPayment.label : 'None';
+                document.getElementById('summaryPrice').textContent = selectedPkg ? formatPrice(selectedPkg.priceJpy) : formatPrice(0);
+            }
 
             function updateBuyButtonState() {
                 const hasIds = userIdInput.value.trim() !== '' && zoneIdInput.value.trim() !== '';
-                document.getElementById('buyNowBtn').disabled = !(hasIds && selectedPkg);
+                document.getElementById('buyNowBtn').disabled = !(hasIds && selectedPkg && selectedPayment);
             }
 
-            // (任意) IGNチェック呼び出し
+            // 通貨切り替えボタンのイベント
+            document.querySelectorAll('.currency-btn').forEach(btn => {
+                if (btn.dataset.currency === currentCurrency) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+
+                btn.addEventListener('click', () => {
+                    currentCurrency = btn.dataset.currency;
+                    localStorage.setItem('gameShopCurrency', currentCurrency);
+
+                    document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    renderWallet();
+                    renderPackages();
+                    renderPaymentMethods();
+                    updateSummary();
+                });
+            });
+
+            // 初期描画
+            renderWallet();
+            renderPackages();
+            renderPaymentMethods();
+            updateSummary();
+
+            userIdInput.addEventListener('input', updateBuyButtonState);
+            zoneIdInput.addEventListener('input', updateBuyButtonState);
+
+            // IGNチェック呼び出し
             document.getElementById('checkIdBtn').addEventListener('click', async () => {
                 const userId = userIdInput.value.trim();
                 const zoneId = zoneIdInput.value.trim();
@@ -281,6 +440,8 @@
                 const statusBox = document.getElementById('orderStatusBox');
                 const userId = userIdInput.value.trim();
                 const zoneId = zoneIdInput.value.trim();
+                const formattedTotal = formatPrice(selectedPkg.priceJpy);
+                const numericAmount = getNumericAmount(selectedPkg.priceJpy);
 
                 buyBtn.disabled = true;
                 buyBtn.textContent = 'Creating Order...';
@@ -293,7 +454,10 @@
                             userId,
                             zoneId,
                             sku: selectedPkg.sku,
-                            amount: selectedPkg.price
+                            currency: currentCurrency,
+                            amount: numericAmount,
+                            priceJpy: selectedPkg.priceJpy,
+                            paymentMethod: selectedPayment.id
                         })
                     });
 
@@ -305,7 +469,7 @@
                             <div class="alert alert-success mb-0">
                                 <strong>Order Created!</strong><br>
                                 Order ID: <code>${result.orderId}</code><br>
-                                <small>Proceeding to payment for ${selectedPkg.name} (¥${selectedPkg.price.toLocaleString()})...</small>
+                                <small>Proceeding to payment via <strong>${selectedPayment.label}</strong> for ${selectedPkg.name} (${formattedTotal})...</small>
                             </div>
                         `;
                     } else {
@@ -319,7 +483,7 @@
                         </div>
                     `;
                 } finally {
-                    buyBtn.disabled = false;
+                    updateBuyButtonState();
                     buyBtn.textContent = 'Buy Now';
                 }
             });
