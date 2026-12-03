@@ -279,6 +279,29 @@
             ]
         };
 
+        // IGNキャッシュの読み書き用ヘルパー（有効期限：24時間）
+        const IGN_CACHE_KEY = 'yarsu2_ign_cache';
+        const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+        function getCachedIgn(userId, zoneId) {
+            try {
+                const cache = JSON.parse(localStorage.getItem(IGN_CACHE_KEY) || '{}');
+                const entry = cache[`${userId}_${zoneId}`];
+                if (entry && (Date.now() - entry.timestamp < CACHE_TTL_MS)) {
+                    return entry.ign;
+                }
+            } catch {}
+            return null;
+        }
+
+        function setCachedIgn(userId, zoneId, ign) {
+            try {
+                const cache = JSON.parse(localStorage.getItem(IGN_CACHE_KEY) || '{}');
+                cache[`${userId}_${zoneId}`] = { ign, timestamp: Date.now() };
+                localStorage.setItem(IGN_CACHE_KEY, JSON.stringify(cache));
+            } catch {}
+        }
+
         let currentCurrency = localStorage.getItem('gameShopCurrency') === 'MMK' ? 'MMK' : 'JPY';
         let selectedPkg = null;
         let selectedPayment = null;
@@ -335,7 +358,6 @@
 
             function renderPaymentMethods() {
                 const methods = PAYMENT_METHODS[currentCurrency] || PAYMENT_METHODS.JPY;
-                // 通貨変更時は選択中決済手段をリセットまたは先頭選択
                 if (!selectedPayment || !methods.some(m => m.id === selectedPayment.id)) {
                     selectedPayment = methods[0];
                 }
@@ -399,8 +421,9 @@
             userIdInput.addEventListener('input', updateBuyButtonState);
             zoneIdInput.addEventListener('input', updateBuyButtonState);
 
-            // IGNチェック呼び出し
-            document.getElementById('checkIdBtn').addEventListener('click', async () => {
+            // Check IGN ボタン処理（キャッシュ対応＋連打防止）
+            const checkIdBtn = document.getElementById('checkIdBtn');
+            checkIdBtn.addEventListener('click', async () => {
                 const userId = userIdInput.value.trim();
                 const zoneId = zoneIdInput.value.trim();
                 const ignResult = document.getElementById('ignResult');
@@ -411,6 +434,16 @@
                     return;
                 }
 
+                // 1. キャッシュにあればAPIを呼ばず即表示
+                const cachedIgn = getCachedIgn(userId, zoneId);
+                if (cachedIgn) {
+                    ignResult.className = 'text-success fw-bold';
+                    ignResult.textContent = `IGN: ${cachedIgn}`;
+                    return;
+                }
+
+                // 2. 連打防止のためボタンを無効化
+                checkIdBtn.disabled = true;
                 ignResult.className = 'text-info';
                 ignResult.textContent = 'Checking...';
 
@@ -421,7 +454,9 @@
                         body: JSON.stringify({ userId, zoneId })
                     });
                     const data = await res.json();
+
                     if (res.ok && data.ign) {
+                        setCachedIgn(userId, zoneId, data.ign); // 結果を保存
                         ignResult.className = 'text-success fw-bold';
                         ignResult.textContent = `IGN: ${data.ign}`;
                     } else {
@@ -429,8 +464,10 @@
                         ignResult.textContent = data.error || 'Account not found';
                     }
                 } catch {
-                    ignResult.className = 'text-secondary';
-                    ignResult.textContent = 'Check endpoint not connected yet';
+                    ignResult.className = 'text-danger';
+                    ignResult.textContent = 'Failed to check IGN. Please try again.';
+                } finally {
+                    checkIdBtn.disabled = false;
                 }
             });
 
