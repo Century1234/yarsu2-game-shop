@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Top-Up - Yarsu2 Game Shop</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-hover: #1a2338;
+      --border: #24304a;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .game-banner {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .game-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: #1d4ed8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .game-banner h1 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .game-banner p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .step-badge {
+      background: var(--accent);
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .rate-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .pkg-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pkg-item:hover {
+      background: var(--card-hover);
+      border-color: #475569;
+    }
+
+    .pkg-item.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .pkg-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .pkg-price {
+      font-weight: 700;
+      font-size: 15px;
+      color: #60a5fa;
+    }
+
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pay-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .pay-item.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .summary-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .total-amount {
+      font-size: 18px;
+      font-weight: 800;
+      color: #60a5fa;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .order-status {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .order-status.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--success);
+      color: #6ee7b7;
+    }
+
+    .order-status.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="back-btn" id="backBtn">← Back</a>
+      <div class="controls">
+        <select id="langSelect" aria-label="Language">
+          <option value="en">🌐 EN</option>
+          <option value="ja">🌐 日本語</option>
+          <option value="my">🌐 မြန်မာ</option>
+        </select>
+        <select id="currencySelect" aria-label="Currency">
+          <option value="JPY">JPY (¥)</option>
+          <option value="MMK">MMK (Ks)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="game-banner">
+      <div class="game-icon" id="gameShort">GAME</div>
+      <div>
+        <h1 id="gameTitle">Game Top-Up</h1>
+        <p id="subtitle">Fast & Secure Direct Top-Up</p>
+      </div>
+    </div>
+
+    <!-- Step 1: Player Info -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-badge">1</span>
+        <span id="step1Title">Enter Player Info</span>
+      </div>
+      <div class="input-row">
+        <input type="text" id="userId" placeholder="User ID / Player ID" />
+        <input type="text" id="zoneId" placeholder="Server / Zone ID (Optional)" />
+      </div>
+    </section>
+
+    <!-- Step 2: Select Top-Up Package -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-badge">2</span>
+        <span id="step2Title">Select Top-Up Package</span>
+      </div>
+      <div class="rate-note">1 JPY = 30 MMK</div>
+      <div class="pkg-grid" id="packageGrid"></div>
+    </section>
+
+    <!-- Step 3: Payment & Checkout -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-badge">3</span>
+        <span id="step3Title">Select Payment & Checkout</span>
+      </div>
+      <div class="pay-grid" id="paymentGrid">
+        <div class="pay-item active" data-method="Credit Card">💳 Credit Card</div>
+        <div class="pay-item" data-method="PayPay">🟥 PayPay</div>
+        <div class="pay-item" data-method="Convenience Store">🏪 Convenience Store</div>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-row">
+          <span id="selectedLabel">Selected Item:</span>
+          <strong id="selectedItemText">—</strong>
+        </div>
+        <div class="summary-row">
+          <span id="methodLabel">Payment Method:</span>
+          <strong id="selectedMethodText">Credit Card</strong>
+        </div>
+        <div class="summary-row">
+          <span id="totalLabel">Total Amount:</span>
+          <span class="total-amount" id="totalDisplay">¥0</span>
+        </div>
+      </div>
+
+      <button class="btn" id="orderBtn" onclick="submitOrder()">Create Order</button>
+      <div id="orderStatus" class="order-status"></div>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const gameId = (params.get("game") || "").toLowerCase();
+
+    // MLBB が指定された場合は専用の mlbb.html へ自動遷移
+    if (gameId === "mlbb") {
+      const langParam = params.get("lang") || localStorage.getItem("yarsu2_lang") || "en";
+      const currParam = params.get("currency") || localStorage.getItem("yarsu2_currency") || "JPY";
+      window.location.replace(`mlbb.html?lang=${encodeURIComponent(langParam)}&currency=${encodeURIComponent(currParam)}`);
+    }
+
+    const EXCHANGE_RATE = 30; // 1 JPY = 30 MMK
+
+    const GAME_PACKAGES = {
+      pubg: [
+        { sku: "pubg-60", name: "60 UC", jpy: 150 },
+        { sku: "pubg-325", name: "325 UC", jpy: 750 },
+        { sku: "pubg-660", name: "660 UC", jpy: 1500 },
+        { sku: "pubg-1800", name: "1800 UC", jpy: 3800 },
+        { sku: "pubg-3850", name: "3850 UC", jpy: 7500 }
+      ],
+      hok: [
+        { sku: "hok-80", name: "80 Tokens", jpy: 160 },
+        { sku: "hok-240", name: "240 Tokens", jpy: 480 },
+        { sku: "hok-400", name: "400 Tokens", jpy: 800 },
+        { sku: "hok-800", name: "800 Tokens", jpy: 1600 },
+        { sku: "hok-2400", name: "2400 Tokens", jpy: 4800 }
+      ],
+      default: [
+        { sku: "pack-100", name: "Starter Pack (100)", jpy: 280 },
+        { sku: "pack-300", name: "Value Pack (300)", jpy: 720 },
+        { sku: "pack-800", name: "Standard Pack (800)", jpy: 1900 },
+        { sku: "pack-2200", name: "Mega Pack (2200)", jpy: 5600 }
+      ]
+    };
+
+    const I18N = {
+      en: {
+        back: "← Back",
+        subtitle: "Fast & Secure Direct Top-Up",
+        step1: "Enter Player Info",
+        step2: "Select Top-Up Package",
+        step3: "Select Payment & Checkout",
+        selected: "Selected Item:",
+        method: "Payment Method:",
+        total: "Total Amount:",
+        buy: "Create Order",
+        processing: "Creating Order...",
+        errId: "Please enter your Player / User ID.",
+        errPkg: "Please select a top-up package."
+      },
+      ja: {
+        back: "← 戻る",
+        subtitle: "安全・スピーディーなダイレクトチャージ",
+        step1: "プレイヤー情報の入力",
+        step2: "チャージパッケージの選択",
+        step3: "お支払い方法・注文確定",
+        selected: "選択アイテム:",
+        method: "お支払い方法:",
+        total: "合計金額:",
+        buy: "注文を作成",
+        processing: "注文作成中...",
+        errId: "プレイヤーID（User ID）を入力してください。",
+        errPkg: "パッケージを選択してください。"
+      },
+      my: {
+        back: "← နောက်သို့",
+        subtitle: "မြန်ဆန်စိတ်ချရသော Direct Top-Up ဝန်ဆောင်မှု",
+        step1: "Player အချက်အလက် ထည့်သွင်းရန်",
+        step2: "Top-Up Package ရွေးချယ်ရန်",
+        step3: "ငွေပေးချေမှု ရွေးချယ်ပြီး အော်ဒါတင်ရန်",
+        selected: "ရွေးချယ်ထားသော Package:",
+        method: "ငွေပေးချေမှုနည်းလမ်း:",
+        total: "ကျသင့်ငွေ စုစုပေါင်း:",
+        buy: "အော်ဒါတင်မည်",
+        processing: "အော်ဒါတင်နေပါသည်...",
+        errId: "User ID / Player ID ထည့်သွင်းပါ။",
+        errPkg: "Package တစ်ခု ရွေးချယ်ပါ။"
+      }
+    };
+
+    const titleParam = params.get("title") || "Game Top-Up";
+    document.title = `${titleParam} - Yarsu2 Game Shop`;
+    document.getElementById("gameTitle").textContent = titleParam;
+    document.getElementById("gameShort").textContent = (gameId || "GAME").slice(0, 4).toUpperCase();
+
+    const packages = GAME_PACKAGES[gameId] || GAME_PACKAGES.default;
+    let selectedPkg = null;
+    let selectedPayment = "Credit Card";
+
+    let currentLang = params.get("lang") || localStorage.getItem("yarsu2_lang") || "en";
+    if (!I18N[currentLang]) currentLang = "en";
+
+    // 通貨は言語に連動させず独立して維持
+    let currentCurrency = params.get("currency") || localStorage.getItem("yarsu2_currency") || "JPY";
+    if (currentCurrency !== "JPY" && currentCurrency !== "MMK") currentCurrency = "JPY";
+
+    const API_BASE = window.location.hostname.includes("github.io")
+      ? "https://yarsu2.com"
+      : "";
+
+    function getAmount(pkg) {
+      return currentCurrency === "JPY" ? pkg.jpy : pkg.jpy * EXCHANGE_RATE;
+    }
+
+    function formatPrice(pkg) {
+      const amt = getAmount(pkg);
+      return currentCurrency === "JPY"
+        ? `¥${amt.toLocaleString()}`
+        : `${amt.toLocaleString()} Ks`;
+    }
+
+    function renderPackages() {
+      const grid = document.getElementById("packageGrid");
+      grid.innerHTML = "";
+      packages.forEach((pkg) => {
+        const div = document.createElement("div");
+        div.className = `pkg-item ${selectedPkg?.sku === pkg.sku ? "active" : ""}`;
+        div.innerHTML = `
+          <div class="pkg-name">💎 ${pkg.name}</div>
+          <div class="pkg-price">${formatPrice(pkg)}</div>
+        `;
+        div.onclick = () => {
+          selectedPkg = pkg;
+          renderPackages();
+          updateSummary();
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    function updateSummary() {
+      document.getElementById("selectedItemText").textContent = selectedPkg ? selectedPkg.name : "—";
+      document.getElementById("selectedMethodText").textContent = selectedPayment;
+      document.getElementById("totalDisplay").textContent = selectedPkg
+        ? formatPrice(selectedPkg)
+        : (currentCurrency === "JPY" ? "¥0" : "0 Ks");
+    }
+
+    function applyLanguage() {
+      const t = I18N[currentLang];
+      document.getElementById("backBtn").textContent = t.back;
+      document.getElementById("backBtn").href = `index.html?lang=${currentLang}&currency=${currentCurrency}`;
+      document.getElementById("subtitle").textContent = t.subtitle;
+      document.getElementById("step1Title").textContent = t.step1;
+      document.getElementById("step2Title").textContent = t.step2;
+      document.getElementById("step3Title").textContent = t.step3;
+      document.getElementById("selectedLabel").textContent = t.selected;
+      document.getElementById("methodLabel").textContent = t.method;
+      document.getElementById("totalLabel").textContent = t.total;
+      document.getElementById("orderBtn").textContent = t.buy;
+    }
+
+    document.querySelectorAll(".pay-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        document.querySelectorAll(".pay-item").forEach((p) => p.classList.remove("active"));
+        el.classList.add("active");
+        selectedPayment = el.dataset.method;
+        updateSummary();
+      });
+    });
+
+    document.getElementById("langSelect").value = currentLang;
+    document.getElementById("langSelect").addEventListener("change", (e) => {
+      currentLang = e.target.value;
+      localStorage.setItem("yarsu2_lang", currentLang);
+      applyLanguage();
+    });
+
+    document.getElementById("currencySelect").value = currentCurrency;
+    document.getElementById("currencySelect").addEventListener("change", (e) => {
+      currentCurrency = e.target.value;
+      localStorage.setItem("yarsu2_currency", currentCurrency);
+      applyLanguage();
+      renderPackages();
+      updateSummary();
+    });
+
+    async function submitOrder() {
+      const t = I18N[currentLang];
+      const userId = document.getElementById("userId").value.trim();
+      const zoneId = document.getElementById("zoneId").value.trim() || "-";
+      const statusEl = document.getElementById("orderStatus");
+      const btn = document.getElementById("orderBtn");
+
+      if (!userId) {
+        statusEl.className = "order-status error";
+        statusEl.textContent = t.errId;
+        return;
+      }
+      if (!selectedPkg) {
+        statusEl.className = "order-status error";
+        statusEl.textContent = t.errPkg;
+        return;
+      }
+
+      const amount = getAmount(selectedPkg);
+
+      btn.disabled = true;
+      btn.textContent = t.processing;
+      statusEl.className = "order-status";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/orders/create`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId,
+            zoneId,
+            sku: selectedPkg.sku,
+            amount,
+            currency: currentCurrency,
+            paymentMethod: selectedPayment
+          })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          statusEl.className = "order-status success";
+          statusEl.textContent = `Order Created! Order ID: ${data.orderId} (${selectedPayment} - ${formatPrice(selectedPkg)})`;
+        } else {
+          statusEl.className = "order-status error";
+          statusEl.textContent = data.error || "Failed to create order.";
+        }
+      } catch (err) {
+        statusEl.className = "order-status error";
+        statusEl.textContent = "Network error while creating order.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t.buy;
+      }
+    }
+
+    applyLanguage();
+    renderPackages();
+    updateSummary();
+  </script>
+</body>
+</html>
