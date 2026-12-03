@@ -1,530 +1,591 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Top-Up - Yarsu2 Game Shop</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #070B28;
-            --card-bg: linear-gradient(180deg, rgba(12, 22, 58, 0.96) 0%, rgba(5, 10, 32, 0.98) 100%);
-            --text-color: #f8fbff;
-            --border-color: rgba(75, 214, 255, 0.14);
-            --accent-color: #47f28f;
-            --active-bg: rgba(71, 242, 143, 0.15);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MLBB Top-Up | yarsu2 Game Shop</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Myanmar", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #061320;
+    }
+    h1 { font-size: 1.3rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin: 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sub {
+      background: #334155;
+      color: var(--text);
+      margin-top: 10px;
+    }
+    .btn-sub:hover:not(:disabled) { background: #475569; }
+    .btn-primary {
+      background: var(--accent);
+      color: #061320;
+      margin-top: 8px;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            font-family: sans-serif;
-            padding-bottom: 100px;
-        }
+    .ign-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .status-ok { color: var(--ok); font-weight: 700; }
+    .status-err { color: var(--err); font-weight: 700; }
+    .status-wait { color: var(--accent); font-weight: 700; }
 
-        .navbar {
-            background-color: #010b3b;
-            border-bottom: 1px solid var(--border-color);
-        }
+    .packages {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .pkg {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .pkg.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .pkg-name { font-weight: 700; font-size: 0.95rem; }
+    .pkg-price { color: var(--accent); font-size: 0.88rem; margin-top: 4px; }
 
-        .section-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 18px;
-        }
-
-        .step-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            background: var(--accent-color);
-            color: #070B28;
-            font-weight: bold;
-            font-size: 0.9rem;
-            margin-right: 8px;
-        }
-
-        .form-control {
-            background-color: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border-color);
-            color: white;
-        }
-
-        .form-control:focus {
-            background-color: rgba(255, 255, 255, 0.12);
-            border-color: var(--accent-color);
-            color: white;
-            box-shadow: none;
-        }
-
-        .form-control::placeholder {
-            color: rgba(255, 255, 255, 0.45);
-        }
-
-        /* Currency Switcher */
-        .currency-toggle {
-            display: inline-flex;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 3px;
-            gap: 4px;
-        }
-
-        .currency-btn {
-            border: none;
-            background: transparent;
-            color: var(--text-color);
-            padding: 5px 12px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .currency-btn.active {
-            background: var(--accent-color);
-            color: #070B28;
-        }
-
-        /* Diamond Package Grid */
-        .sku-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-
-        @media (min-width: 768px) {
-            .sku-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        .sku-card, .pay-method-card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-align: left;
-            color: var(--text-color);
-        }
-
-        .sku-card:hover, .pay-method-card:hover {
-            border-color: rgba(71, 242, 143, 0.5);
-        }
-
-        .sku-card.selected, .pay-method-card.selected {
-            background: var(--active-bg);
-            border-color: var(--accent-color);
-            box-shadow: 0 0 12px rgba(71, 242, 143, 0.2);
-        }
-
-        .sku-title {
-            font-weight: bold;
-            font-size: 0.95rem;
-            color: #fff;
-        }
-
-        .sku-price {
-            color: var(--accent-color);
-            font-weight: bold;
-            font-size: 1.05rem;
-            margin-top: 6px;
-        }
-
-        .pay-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-        }
-
-        @media (min-width: 768px) {
-            .pay-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        .pay-method-card {
-            padding: 10px 12px;
-            font-size: 0.9rem;
-            font-weight: bold;
-            text-align: center;
-        }
-
-        .buy-btn {
-            background-color: var(--accent-color);
-            color: #070B28;
-            font-weight: bold;
-            border: none;
-            padding: 14px;
-            border-radius: 10px;
-            width: 100%;
-            font-size: 1.05rem;
-        }
-
-        .buy-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-    </style>
+    .order-result {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .order-id {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-weight: 700;
+      color: #86efac;
+    }
+  </style>
 </head>
 <body>
-
-    <!-- Navbar -->
-    <nav class="navbar sticky-top px-3 py-2">
-        <a href="index.html" class="btn btn-outline-light btn-sm">← Back</a>
-        <span id="navGameTitle" class="fw-bold text-white">Mobile Legends</span>
-        <div class="d-flex align-items-center gap-2">
-            <div class="currency-toggle" role="group" aria-label="Currency selector">
-                <button type="button" class="currency-btn active" data-currency="JPY">JPY (¥)</button>
-                <button type="button" class="currency-btn" data-currency="MMK">MMK (Ks)</button>
-            </div>
-            <span class="badge bg-dark border border-secondary" id="walletBadge">¥<span id="walletDisplay">0</span></span>
-        </div>
-    </nav>
-
-    <div class="container mt-4" style="max-width: 720px;">
-
-        <!-- Step 1: Enter User ID & Zone ID -->
-        <div class="section-card">
-            <h6 class="fw-bold mb-3"><span class="step-badge">1</span>Enter Player Info</h6>
-            <div class="row g-2">
-                <div class="col-7">
-                    <label for="userIdInput" class="form-label small text-secondary">User ID</label>
-                    <input type="text" id="userIdInput" class="form-control" placeholder="e.g. 123456789" inputmode="numeric">
-                </div>
-                <div class="col-5">
-                    <label for="zoneIdInput" class="form-label small text-secondary">Zone ID</label>
-                    <input type="text" id="zoneIdInput" class="form-control" placeholder="e.g. 2001" inputmode="numeric">
-                </div>
-            </div>
-            <div class="d-flex align-items-center justify-content-between mt-3">
-                <button type="button" id="checkIdBtn" class="btn btn-outline-info btn-sm">Check IGN</button>
-                <small id="ignResult" class="text-secondary">Enter ID & Zone to verify</small>
-            </div>
-        </div>
-
-        <!-- Step 2: Select Diamond Package -->
-        <div class="section-card">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <h6 class="fw-bold mb-0"><span class="step-badge">2</span>Select Top-Up Package</h6>
-                <small class="text-secondary" id="rateInfo">Rate: 1 JPY = 28 MMK</small>
-            </div>
-            <div class="sku-grid" id="skuGrid">
-                <!-- Packages rendered by JS -->
-            </div>
-        </div>
-
-        <!-- Step 3: Payment Method & Checkout -->
-        <div class="section-card">
-            <h6 class="fw-bold mb-3"><span class="step-badge">3</span>Select Payment & Checkout</h6>
-
-            <label class="form-label small text-secondary d-block mb-2">Payment Method</label>
-            <div class="pay-grid mb-3" id="payMethodGrid">
-                <!-- Payment methods rendered by JS -->
-            </div>
-
-            <div class="d-flex justify-content-between mb-2 small">
-                <span class="text-secondary">Selected Item:</span>
-                <span id="summaryItem" class="fw-bold">None</span>
-            </div>
-            <div class="d-flex justify-content-between mb-2 small">
-                <span class="text-secondary">Payment Method:</span>
-                <span id="summaryPayment" class="fw-bold">None</span>
-            </div>
-            <div class="d-flex justify-content-between mb-3">
-                <span class="text-secondary">Total Amount:</span>
-                <span id="summaryPrice" class="fw-bold fs-5" style="color: #47f28f;">¥0</span>
-            </div>
-
-            <button type="button" id="buyNowBtn" class="buy-btn" disabled>Buy Now</button>
-            <div id="orderStatusBox" class="mt-3 d-none"></div>
-        </div>
-
+  <div class="container">
+    <div class="top-bar">
+      <div>
+        <h1 data-i18n="title">Mobile Legends チャージ</h1>
+        <p class="sub" data-i18n="subtitle">User ID と Zone ID を入力してプレイヤー名を確認してから注文できます。</p>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language selector">
+        <button type="button" class="lang-btn active" data-lang="ja">日本語</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="my">မြန်မာ</button>
+      </div>
     </div>
 
-    <script>
-        // ※ SKUコード（'mlbb-86' など）は、契約するリセラーAPIの商品IDに合わせて変更してください
-        const MLBB_PACKAGES = [
-            { sku: 'mlbb-wp',   name: 'Weekly Diamond Pass',        priceJpy: 280 },
-            { sku: 'mlbb-86',   name: '86 Diamonds (78+8)',         priceJpy: 240 },
-            { sku: 'mlbb-172',  name: '172 Diamonds (156+16)',      priceJpy: 480 },
-            { sku: 'mlbb-257',  name: '257 Diamonds (234+23)',      priceJpy: 720 },
-            { sku: 'mlbb-706',  name: '706 Diamonds (625+81)',      priceJpy: 1900 },
-            { sku: 'mlbb-2195', name: '2195 Diamonds (1860+335)',   priceJpy: 5600 }
-        ];
+    <!-- 1. プレイヤーID確認 -->
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="step1Title">1. アカウント確認</span>
+        <span id="ignBadge" class="status-wait">未確認</span>
+      </div>
+      <div class="row-2">
+        <div>
+          <label for="userId" data-i18n="userIdLabel">User ID</label>
+          <input id="userId" type="text" inputmode="numeric" placeholder="176943515" />
+        </div>
+        <div>
+          <label for="zoneId" data-i18n="zoneIdLabel">Zone ID</label>
+          <input id="zoneId" type="text" inputmode="numeric" placeholder="2905" />
+        </div>
+      </div>
+      <button id="checkBtn" type="button" class="btn btn-sub" data-i18n="checkBtn">プレイヤー名（IGN）を確認</button>
+      <div class="ign-box">
+        <span style="color: var(--muted);" data-i18n="ignLabel">プレイヤー名:</span>
+        <strong id="ignText">—</strong>
+      </div>
+    </div>
 
-        const JPY_TO_MMK = 28; // 1 JPY = 28 MMK
+    <!-- 2. 商品・通貨・決済方法 -->
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="step2Title">2. パッケージ・通貨選択</span>
+      </div>
+      <div class="row-2" style="margin-bottom: 12px;">
+        <div>
+          <label for="currency" data-i18n="currencyLabel">通貨</label>
+          <select id="currency">
+            <option value="JPY">JPY (¥)</option>
+            <option value="MMK">MMK</option>
+          </select>
+        </div>
+        <div>
+          <label for="paymentMethod" data-i18n="paymentLabel">決済方法</label>
+          <select id="paymentMethod">
+            <option value="card" data-i18n="payCard">カード / オンライン決済</option>
+            <option value="kbzpay">KBZPay</option>
+            <option value="wavepay">WavePay</option>
+          </select>
+        </div>
+      </div>
+      <div id="packages" class="packages"></div>
+    </div>
 
-        const PAYMENT_METHODS = {
-            JPY: [
-                { id: 'credit_card', label: '💳 Credit Card' },
-                { id: 'paypay',      label: '🟥 PayPay' },
-                { id: 'convenience', label: '🏪 Convenience Store' }
-            ],
-            MMK: [
-                { id: 'kbzpay',  label: '📱 KBZPay' },
-                { id: 'cbpay',   label: '📱 CB Pay' },
-                { id: 'ayapay',  label: '📱 AYA Pay' },
-                { id: 'wavepay', label: '📱 WavePay' },
-                { id: 'uabpay',  label: '📱 UAB Pay' }
-            ]
-        };
+    <!-- 3. 注文作成 -->
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="step3Title">3. 注文内容の確認</span>
+      </div>
+      <p id="summaryText" style="margin: 0 0 10px; color: var(--muted); font-size: 0.9rem;"></p>
+      <button id="createOrderBtn" type="button" class="btn btn-primary" data-i18n="createOrderBtn">注文を作成する</button>
 
-        // IGNキャッシュの読み書き用ヘルパー（有効期限：24時間）
-        const IGN_CACHE_KEY = 'yarsu2_ign_cache';
-        const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+      <div id="orderResult" class="order-result">
+        <div data-i18n="orderCreated">注文が作成されました（ステータス: PENDING）</div>
+        <div style="margin-top: 6px;">
+          <span data-i18n="orderIdLabel">注文ID:</span>
+          <span id="orderIdText" class="order-id"></span>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        function getCachedIgn(userId, zoneId) {
-            try {
-                const cache = JSON.parse(localStorage.getItem(IGN_CACHE_KEY) || '{}');
-                const entry = cache[`${userId}_${zoneId}`];
-                if (entry && (Date.now() - entry.timestamp < CACHE_TTL_MS)) {
-                    return entry.ign;
-                }
-            } catch {}
-            return null;
+  <script>
+    const I18N = {
+      ja: {
+        htmlLang: "ja",
+        title: "Mobile Legends チャージ",
+        subtitle: "User ID と Zone ID を入力してプレイヤー名を確認してから注文できます。",
+        step1Title: "1. アカウント確認",
+        userIdLabel: "User ID",
+        zoneIdLabel: "Zone ID",
+        checkBtn: "プレイヤー名（IGN）を確認",
+        ignLabel: "プレイヤー名:",
+        badgeUnchecked: "未確認",
+        badgeChecking: "確認中...",
+        badgeOk: "確認済み",
+        badgeMissing: "見つかりません",
+        badgeErr: "通信エラー",
+        ignChecking: "プレイヤー情報を照会中...",
+        ignMissingInput: "User ID と Zone ID を入力してください",
+        ignNotFound: "プレイヤーを確認できませんでした",
+        ignNetError: "サーバーとの通信に失敗しました",
+        step2Title: "2. パッケージ・通貨選択",
+        currencyLabel: "通貨",
+        paymentLabel: "決済方法",
+        payCard: "カード / オンライン決済",
+        step3Title: "3. 注文内容の確認",
+        createOrderBtn: "注文を作成する",
+        creatingOrder: "注文を作成中...",
+        orderCreated: "注文が作成されました（ステータス: PENDING）",
+        orderIdLabel: "注文ID:",
+        alertMissingId: "User ID と Zone ID を入力してください。",
+        alertNeedIgn: "プレイヤー名を確認できなかったため注文を作成できません。IDをご確認ください。",
+        alertOrderFail: "注文の作成に失敗しました。",
+        alertOrderNetErr: "注文作成中に通信エラーが発生しました。",
+        summary: ({ pkg, price, method }) => `${pkg} / ${price}（${method}）`,
+      },
+      en: {
+        htmlLang: "en",
+        title: "Mobile Legends Top-Up",
+        subtitle: "Enter your User ID and Zone ID to verify your IGN before creating an order.",
+        step1Title: "1. Account Verification",
+        userIdLabel: "User ID",
+        zoneIdLabel: "Zone ID",
+        checkBtn: "Verify Player IGN",
+        ignLabel: "Player IGN:",
+        badgeUnchecked: "Unverified",
+        badgeChecking: "Checking...",
+        badgeOk: "Verified",
+        badgeMissing: "Not Found",
+        badgeErr: "Network Error",
+        ignChecking: "Looking up player account...",
+        ignMissingInput: "Please enter both User ID and Zone ID",
+        ignNotFound: "Player account could not be found",
+        ignNetError: "Failed to connect to the server",
+        step2Title: "2. Package & Currency",
+        currencyLabel: "Currency",
+        paymentLabel: "Payment Method",
+        payCard: "Card / Online Payment",
+        step3Title: "3. Order Summary",
+        createOrderBtn: "Create Order",
+        creatingOrder: "Creating order...",
+        orderCreated: "Order created (Status: PENDING)",
+        orderIdLabel: "Order ID:",
+        alertMissingId: "Please enter User ID and Zone ID.",
+        alertNeedIgn: "Could not verify player IGN. Please check your IDs.",
+        alertOrderFail: "Failed to create order.",
+        alertOrderNetErr: "Network error while creating order.",
+        summary: ({ pkg, price, method }) => `${pkg} / ${price} (${method})`,
+      },
+      my: {
+        htmlLang: "my",
+        title: "Mobile Legends Diamond ဖြည့်သွင်းခြင်း",
+        subtitle: "User ID နှင့် Zone ID ရိုက်ထည့်ပြီး Player အမည် (IGN) ကို အရင်စစ်ဆေးပါ။",
+        step1Title: "၁။ အကောင့် စစ်ဆေးခြင်း",
+        userIdLabel: "User ID",
+        zoneIdLabel: "Zone ID",
+        checkBtn: "Player အမည် (IGN) စစ်ဆေးမည်",
+        ignLabel: "Player အမည်:",
+        badgeUnchecked: "မစစ်ဆေးရသေး",
+        badgeChecking: "စစ်ဆေးနေသည်...",
+        badgeOk: "စစ်ဆေးပြီး",
+        badgeMissing: "ရှာမတွေ့ပါ",
+        badgeErr: "ကွန်ရက်အမှား",
+        ignChecking: "အကောင့်အချက်အလက် ရှာဖွေနေသည်...",
+        ignMissingInput: "User ID နှင့် Zone ID နှစ်ခုလုံး ထည့်ပါ",
+        ignNotFound: "Player အကောင့်ကို ရှာမတွေ့နိုင်ပါ",
+        ignNetError: "ဆာဗာသို့ ချိတ်ဆက်၍ မရပါ",
+        step2Title: "၂။ Package နှင့် ငွေကြေးရွေးချယ်ရန်",
+        currencyLabel: "ငွေကြေး",
+        paymentLabel: "ငွေပေးချေမှုနည်းလမ်း",
+        payCard: "Card / Online Payment",
+        step3Title: "၃။ မှာယူမှု အကျဉ်းချုပ်",
+        createOrderBtn: "အော်ဒါတင်မည်",
+        creatingOrder: "အော်ဒါတင်နေသည်...",
+        orderCreated: "အော်ဒါတင်ပြီးပါပြီ (Status: PENDING)",
+        orderIdLabel: "Order ID:",
+        alertMissingId: "User ID နှင့် Zone ID ထည့်သွင်းပါ။",
+        alertNeedIgn: "Player အမည်ကို မစစ်ဆေးနိုင်ပါ။ ID ကို ပြန်စစ်ပါ။",
+        alertOrderFail: "အော်ဒါတင်ခြင်း မအောင်မြင်ပါ။",
+        alertOrderNetErr: "အော်ဒါတင်စဉ် ကွန်ရက်ချိတ်ဆက်မှု အမှားဖြစ်ပွားပါသည်။",
+        summary: ({ pkg, price, method }) => `${pkg} / ${price} (${method})`,
+      },
+    };
+
+    const PACKAGES = [
+      { sku: "13", label: "86 Diamonds", jpy: 240, mmk: 6500 },
+      { sku: "23", label: "172 Diamonds", jpy: 480, mmk: 13000 },
+      { sku: "25", label: "257 Diamonds", jpy: 720, mmk: 19500 },
+      { sku: "27", label: "706 Diamonds", jpy: 1950, mmk: 52000 },
+    ];
+
+    let currentLang = localStorage.getItem("yarsu2_lang") || "ja";
+    if (!I18N[currentLang]) currentLang = "ja";
+
+    let selectedPkg = PACKAGES[0];
+    let verifiedIgn = null;
+
+    const userIdEl = document.getElementById("userId");
+    const zoneIdEl = document.getElementById("zoneId");
+    const checkBtn = document.getElementById("checkBtn");
+    const ignText = document.getElementById("ignText");
+    const ignBadge = document.getElementById("ignBadge");
+    const currencyEl = document.getElementById("currency");
+    const paymentMethodEl = document.getElementById("paymentMethod");
+    const packagesEl = document.getElementById("packages");
+    const summaryText = document.getElementById("summaryText");
+    const createOrderBtn = document.getElementById("createOrderBtn");
+    const orderResult = document.getElementById("orderResult");
+    const orderIdText = document.getElementById("orderIdText");
+    const langBtns = document.querySelectorAll(".lang-btn");
+
+    function t(key) {
+      return I18N[currentLang][key] ?? I18N.ja[key];
+    }
+
+    function formatAmount(pkg, currency) {
+      return currency === "MMK"
+        ? `${pkg.mmk.toLocaleString()} MMK`
+        : `¥${pkg.jpy.toLocaleString()}`;
+    }
+
+    function getRawAmount(pkg, currency) {
+      return currency === "MMK" ? pkg.mmk : pkg.jpy;
+    }
+
+    function applyLanguage(lang, { syncCurrency = false } = {}) {
+      currentLang = I18N[lang] ? lang : "ja";
+      localStorage.setItem("yarsu2_lang", currentLang);
+      document.documentElement.lang = t("htmlLang");
+      document.title = `${t("title")} | yarsu2 Game Shop`;
+
+      if (syncCurrency) {
+        currencyEl.value = currentLang === "my" ? "MMK" : "JPY";
+      }
+
+      langBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (typeof I18N[currentLang][key] === "string") {
+          el.textContent = I18N[currentLang][key];
         }
+      });
 
-        function setCachedIgn(userId, zoneId, ign) {
-            try {
-                const cache = JSON.parse(localStorage.getItem(IGN_CACHE_KEY) || '{}');
-                cache[`${userId}_${zoneId}`] = { ign, timestamp: Date.now() };
-                localStorage.setItem(IGN_CACHE_KEY, JSON.stringify(cache));
-            } catch {}
-        }
+      if (!verifiedIgn) {
+        ignBadge.textContent = t("badgeUnchecked");
+        ignBadge.className = "status-wait";
+      } else {
+        ignBadge.textContent = t("badgeOk");
+        ignBadge.className = "status-ok";
+      }
 
-        let currentCurrency = localStorage.getItem('gameShopCurrency') === 'MMK' ? 'MMK' : 'JPY';
-        let selectedPkg = null;
-        let selectedPayment = null;
+      renderPackages();
+    }
 
-        function formatPrice(priceJpy) {
-            if (currentCurrency === 'MMK') {
-                const mmk = Math.round(priceJpy * JPY_TO_MMK);
-                return `${mmk.toLocaleString()} MMK`;
-            }
-            return `¥${priceJpy.toLocaleString()}`;
-        }
-
-        function getNumericAmount(priceJpy) {
-            return currentCurrency === 'MMK' ? Math.round(priceJpy * JPY_TO_MMK) : priceJpy;
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            // URLパラメータからゲームタイトル取得
-            const params = new URLSearchParams(window.location.search);
-            const title = params.get('title') || 'Mobile Legends';
-            document.getElementById('navGameTitle').textContent = title;
-            document.title = `${title} - Yarsu2 Game Shop`;
-
-            const userIdInput = document.getElementById('userIdInput');
-            const zoneIdInput = document.getElementById('zoneIdInput');
-            const skuGrid = document.getElementById('skuGrid');
-            const payMethodGrid = document.getElementById('payMethodGrid');
-
-            function renderWallet() {
-                const balJpy = parseInt(localStorage.getItem('gameShopWalletBalance') || '0', 10);
-                document.getElementById('walletBadge').innerHTML = `${formatPrice(balJpy)}`;
-            }
-
-            function renderPackages() {
-                skuGrid.innerHTML = '';
-                MLBB_PACKAGES.forEach(pkg => {
-                    const card = document.createElement('button');
-                    card.type = 'button';
-                    card.className = 'sku-card' + (selectedPkg && selectedPkg.sku === pkg.sku ? ' selected' : '');
-                    card.innerHTML = `
-                        <div class="sku-title">💎 ${pkg.name}</div>
-                        <div class="sku-price">${formatPrice(pkg.priceJpy)}</div>
-                    `;
-                    card.addEventListener('click', () => {
-                        document.querySelectorAll('.sku-card').forEach(c => c.classList.remove('selected'));
-                        card.classList.add('selected');
-                        selectedPkg = pkg;
-                        updateSummary();
-                        updateBuyButtonState();
-                    });
-                    skuGrid.appendChild(card);
-                });
-            }
-
-            function renderPaymentMethods() {
-                const methods = PAYMENT_METHODS[currentCurrency] || PAYMENT_METHODS.JPY;
-                if (!selectedPayment || !methods.some(m => m.id === selectedPayment.id)) {
-                    selectedPayment = methods[0];
-                }
-
-                payMethodGrid.innerHTML = '';
-                methods.forEach(method => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'pay-method-card' + (selectedPayment && selectedPayment.id === method.id ? ' selected' : '');
-                    btn.textContent = method.label;
-                    btn.addEventListener('click', () => {
-                        document.querySelectorAll('.pay-method-card').forEach(b => b.classList.remove('selected'));
-                        btn.classList.add('selected');
-                        selectedPayment = method;
-                        updateSummary();
-                        updateBuyButtonState();
-                    });
-                    payMethodGrid.appendChild(btn);
-                });
-            }
-
-            function updateSummary() {
-                document.getElementById('summaryItem').textContent = selectedPkg ? selectedPkg.name : 'None';
-                document.getElementById('summaryPayment').textContent = selectedPayment ? selectedPayment.label : 'None';
-                document.getElementById('summaryPrice').textContent = selectedPkg ? formatPrice(selectedPkg.priceJpy) : formatPrice(0);
-            }
-
-            function updateBuyButtonState() {
-                const hasIds = userIdInput.value.trim() !== '' && zoneIdInput.value.trim() !== '';
-                document.getElementById('buyNowBtn').disabled = !(hasIds && selectedPkg && selectedPayment);
-            }
-
-            // 通貨切り替えボタンのイベント
-            document.querySelectorAll('.currency-btn').forEach(btn => {
-                if (btn.dataset.currency === currentCurrency) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
-
-                btn.addEventListener('click', () => {
-                    currentCurrency = btn.dataset.currency;
-                    localStorage.setItem('gameShopCurrency', currentCurrency);
-
-                    document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-
-                    renderWallet();
-                    renderPackages();
-                    renderPaymentMethods();
-                    updateSummary();
-                });
-            });
-
-            // 初期描画
-            renderWallet();
-            renderPackages();
-            renderPaymentMethods();
-            updateSummary();
-
-            userIdInput.addEventListener('input', updateBuyButtonState);
-            zoneIdInput.addEventListener('input', updateBuyButtonState);
-
-            // Check IGN ボタン処理（キャッシュ対応＋連打防止）
-            const checkIdBtn = document.getElementById('checkIdBtn');
-            checkIdBtn.addEventListener('click', async () => {
-                const userId = userIdInput.value.trim();
-                const zoneId = zoneIdInput.value.trim();
-                const ignResult = document.getElementById('ignResult');
-
-                if (!userId || !zoneId) {
-                    ignResult.className = 'text-warning';
-                    ignResult.textContent = 'Please enter both User ID and Zone ID.';
-                    return;
-                }
-
-                // 1. キャッシュにあればAPIを呼ばず即表示
-                const cachedIgn = getCachedIgn(userId, zoneId);
-                if (cachedIgn) {
-                    ignResult.className = 'text-success fw-bold';
-                    ignResult.textContent = `IGN: ${cachedIgn}`;
-                    return;
-                }
-
-                // 2. 連打防止のためボタンを無効化
-                checkIdBtn.disabled = true;
-                ignResult.className = 'text-info';
-                ignResult.textContent = 'Checking...';
-
-                try {
-                    const res = await fetch('/api/mlbb/check-account', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ userId, zoneId })
-                    });
-                    const data = await res.json();
-
-                    if (res.ok && data.ign) {
-                        setCachedIgn(userId, zoneId, data.ign); // 結果を保存
-                        ignResult.className = 'text-success fw-bold';
-                        ignResult.textContent = `IGN: ${data.ign}`;
-                    } else {
-                        ignResult.className = 'text-warning';
-                        ignResult.textContent = data.error || 'Account not found';
-                    }
-                } catch {
-                    ignResult.className = 'text-danger';
-                    ignResult.textContent = 'Failed to check IGN. Please try again.';
-                } finally {
-                    checkIdBtn.disabled = false;
-                }
-            });
-
-            // 注文作成 API (/api/orders/create) 呼び出し
-            document.getElementById('buyNowBtn').addEventListener('click', async () => {
-                const buyBtn = document.getElementById('buyNowBtn');
-                const statusBox = document.getElementById('orderStatusBox');
-                const userId = userIdInput.value.trim();
-                const zoneId = zoneIdInput.value.trim();
-                const formattedTotal = formatPrice(selectedPkg.priceJpy);
-                const numericAmount = getNumericAmount(selectedPkg.priceJpy);
-
-                buyBtn.disabled = true;
-                buyBtn.textContent = 'Creating Order...';
-
-                try {
-                    const response = await fetch('/api/orders/create', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            userId,
-                            zoneId,
-                            sku: selectedPkg.sku,
-                            currency: currentCurrency,
-                            amount: numericAmount,
-                            priceJpy: selectedPkg.priceJpy,
-                            paymentMethod: selectedPayment.id
-                        })
-                    });
-
-                    const result = await response.json();
-
-                    statusBox.classList.remove('d-none');
-                    if (response.ok && result.success) {
-                        statusBox.innerHTML = `
-                            <div class="alert alert-success mb-0">
-                                <strong>Order Created!</strong><br>
-                                Order ID: <code>${result.orderId}</code><br>
-                                <small>Proceeding to payment via <strong>${selectedPayment.label}</strong> for ${selectedPkg.name} (${formattedTotal})...</small>
-                            </div>
-                        `;
-                    } else {
-                        throw new Error(result.error || 'Failed to create order');
-                    }
-                } catch (err) {
-                    statusBox.classList.remove('d-none');
-                    statusBox.innerHTML = `
-                        <div class="alert alert-danger mb-0">
-                            Error: ${err.message}
-                        </div>
-                    `;
-                } finally {
-                    updateBuyButtonState();
-                    buyBtn.textContent = 'Buy Now';
-                }
-            });
+    function renderPackages() {
+      const currency = currencyEl.value;
+      packagesEl.innerHTML = "";
+      PACKAGES.forEach((pkg) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pkg ${pkg.sku === selectedPkg.sku ? "active" : ""}`;
+        btn.innerHTML = `
+          <div class="pkg-name">${pkg.label}</div>
+          <div class="pkg-price">${formatAmount(pkg, currency)}</div>
+        `;
+        btn.addEventListener("click", () => {
+          selectedPkg = pkg;
+          renderPackages();
         });
-    </script>
+        packagesEl.appendChild(btn);
+      });
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const currency = currencyEl.value;
+      const methodLabel = paymentMethodEl.options[paymentMethodEl.selectedIndex]?.text || paymentMethodEl.value;
+      summaryText.textContent = I18N[currentLang].summary({
+        pkg: selectedPkg.label,
+        price: formatAmount(selectedPkg, currency),
+        method: methodLabel,
+      });
+    }
+
+    function resetIgnVerification() {
+      verifiedIgn = null;
+      ignText.textContent = "—";
+      ignBadge.textContent = t("badgeUnchecked");
+      ignBadge.className = "status-wait";
+    }
+
+    async function checkAccount() {
+      const userId = userIdEl.value.trim();
+      const zoneId = zoneIdEl.value.trim();
+
+      if (!userId || !zoneId) {
+        ignBadge.textContent = t("badgeMissing");
+        ignBadge.className = "status-err";
+        ignText.textContent = t("ignMissingInput");
+        return;
+      }
+
+      checkBtn.disabled = true;
+      ignBadge.textContent = t("badgeChecking");
+      ignBadge.className = "status-wait";
+      ignText.textContent = t("ignChecking");
+
+      try {
+        const res = await fetch("/api/mlbb/check-account", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId, zoneId }),
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success && data.ign) {
+          verifiedIgn = data.ign;
+          ignText.textContent = data.ign;
+          ignBadge.textContent = t("badgeOk");
+          ignBadge.className = "status-ok";
+        } else {
+          resetIgnVerification();
+          ignBadge.textContent = t("badgeMissing");
+          ignBadge.className = "status-err";
+          ignText.textContent = data.error || t("ignNotFound");
+        }
+      } catch {
+        resetIgnVerification();
+        ignBadge.textContent = t("badgeErr");
+        ignBadge.className = "status-err";
+        ignText.textContent = t("ignNetError");
+      } finally {
+        checkBtn.disabled = false;
+      }
+    }
+
+    async function createOrder() {
+      const userId = userIdEl.value.trim();
+      const zoneId = zoneIdEl.value.trim();
+
+      if (!userId || !zoneId) {
+        alert(t("alertMissingId"));
+        return;
+      }
+
+      if (!verifiedIgn) {
+        await checkAccount();
+        if (!verifiedIgn) {
+          alert(t("alertNeedIgn"));
+          return;
+        }
+      }
+
+      const currency = currencyEl.value;
+      const amount = getRawAmount(selectedPkg, currency);
+      const paymentMethod = paymentMethodEl.value;
+
+      createOrderBtn.disabled = true;
+      createOrderBtn.textContent = t("creatingOrder");
+      orderResult.style.display = "none";
+
+      try {
+        const res = await fetch("/api/orders/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId,
+            zoneId,
+            sku: selectedPkg.sku,
+            amount,
+            currency,
+            paymentMethod,
+          }),
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success && data.orderId) {
+          orderIdText.textContent = data.orderId;
+          orderResult.style.display = "block";
+        } else {
+          alert(data.error || t("alertOrderFail"));
+        }
+      } catch {
+        alert(t("alertOrderNetErr"));
+      } finally {
+        createOrderBtn.disabled = false;
+        createOrderBtn.textContent = t("createOrderBtn");
+      }
+    }
+
+    langBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyLanguage(btn.dataset.lang, { syncCurrency: true });
+      });
+    });
+
+    userIdEl.addEventListener("input", resetIgnVerification);
+    zoneIdEl.addEventListener("input", resetIgnVerification);
+    zoneIdEl.addEventListener("blur", () => {
+      if (userIdEl.value.trim() && zoneIdEl.value.trim() && !verifiedIgn) {
+        checkAccount();
+      }
+    });
+    checkBtn.addEventListener("click", checkAccount);
+    currencyEl.addEventListener("change", renderPackages);
+    paymentMethodEl.addEventListener("change", updateSummary);
+    createOrderBtn.addEventListener("click", createOrder);
+
+    applyLanguage(currentLang, { syncCurrency: !localStorage.getItem("yarsu2_lang") });
+  </script>
 </body>
 </html>
